@@ -295,7 +295,14 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
             for ((title, url) in PAPER_LINKS) LinkText(title, url, MaterialTheme.typography.bodySmall)
             if (isWeb) TermsAndPrivacy()
             Spacer(Modifier.height(8.dp))
-            Text(buildLine(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // collapsed like Terms & privacy and the license texts (as ktoy, PoCoView, ArrView)
+            var showVersion by remember { mutableStateOf(false) }
+            TextButton(onClick = { showVersion = !showVersion }) {
+                Text(if (showVersion) "Hide version information" else "Version information")
+            }
+            if (showVersion) for (line in versionLines()) {
+                Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             var showLicenses by remember { mutableStateOf(false) }
             TextButton(onClick = { showLicenses = !showLicenses }) {
                 Text(if (showLicenses) "Hide license texts" else "License texts")
@@ -380,10 +387,10 @@ private val PAPER_LINKS = listOf(
     "Number of simple drawings of K_n, OEIS A276110" to "https://oeis.org/A276110",
 )
 
-/** "sha | committed <date> | built <date>" (GeneratedBuildInfo, written at build time); unknown parts are left out. */
-private fun buildLine(): String = buildList {
+/** "Commit: sha", "Committed: <date>", "Built: <date>" (GeneratedBuildInfo, written at build time); unknown parts are left out. */
+private fun versionLines(): List<String> = buildList {
     val sha = GeneratedBuildInfo.COMMIT_SHA
-    if (sha != "unknown") add(if (GeneratedBuildInfo.IS_DIRTY == "dirty") "$sha (modified)" else sha)
-    if (GeneratedBuildInfo.COMMIT_DATE != "unknown") add("committed ${GeneratedBuildInfo.COMMIT_DATE}")
-    add("built ${GeneratedBuildInfo.BUILD_DATE}")
-}.joinToString(" | ")
+    if (sha != "unknown") add("Commit: " + if (GeneratedBuildInfo.IS_DIRTY == "dirty") "$sha (modified)" else sha)
+    if (GeneratedBuildInfo.COMMIT_DATE != "unknown") add("Committed: ${GeneratedBuildInfo.COMMIT_DATE}")
+    add("Built: ${GeneratedBuildInfo.BUILD_DATE}")
+}

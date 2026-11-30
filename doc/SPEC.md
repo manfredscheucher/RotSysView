@@ -3,6 +3,12 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-11-30: Version information collapsed
+
+Request (Manfred, via pocoview-06, as in ktoy, PoCoView, ArrView): the commit/build line in About is a
+TextButton "Version information" / "Hide version information", collapsed, between Terms & privacy and
+License texts; open, the lines "Commit: <sha>", "Committed: <date>", "Built: <date>".
+
 ## 2026-11-26: Sources on the examples
 
 Request (Manfred): sources belong to the examples, not to the groups (in ArrView the newest maximal

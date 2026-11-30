@@ -159,6 +159,16 @@ class AppUiTest {
     }
 
     @Test
+    fun aboutVersionInformationCollapses() = runComposeUiTest {
+        setContent { App(state(), initialDialog = DialogKind.ABOUT) }
+        onNodeWithText("Built: ", substring = true).assertDoesNotExist()
+        onNodeWithText("Version information").performScrollTo().performClick()
+        onNodeWithText("Built: ", substring = true).performScrollTo().assertIsDisplayed()
+        onNodeWithText("Hide version information").performScrollTo().performClick()
+        onNodeWithText("Built: ", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun examplesTreeSupergroupsGroupsLoad() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
