@@ -11,7 +11,7 @@ import kotlin.test.Test
  * How long the examples take (only with -PtimingProbe; writes build/example-timing.md): per set
  * its first member, per family a few n. Planarization by routing, SAT and the draw2 search with a
  * budget of [BUDGET_MS] each, then the draw2 layout (100 Tutte iterations) on the routing result.
- * SAT cannot be cancelled and fills the heap when left running (n = 6: 15 s with the cadical binary):
+ * SAT cannot be canceled and fills the heap when left running (n = 6: 15 s with the cadical binary):
  * only for n <= 5, and once it runs over the budget, larger n are skipped.
  */
 class ExampleTimingProbe {
@@ -65,7 +65,7 @@ class ExampleTimingProbe {
             val sat = if (satSkip || rs.n >= 6) "skipped" else timed(BUDGET_MS) { _ -> planarizeSat(rs) }.first?.let { "$it" }
                 ?: over().also { satSkip = true }
             // the draw2 search does not stop soon after its budget from n = 10 on: only up to n = 8
-            val draw2 = if (rs.n > 8) "skipped" else timed(BUDGET_MS) { stop -> planarizeDraw2(rs, cancelled = stop) }.first?.let { "$it" } ?: over()
+            val draw2 = if (rs.n > 8) "skipped" else timed(BUDGET_MS) { stop -> planarizeDraw2(rs, canceled = stop) }.first?.let { "$it" } ?: over()
             val layout = p?.let {
                 timed(BUDGET_MS) { stop ->
                     val l = RotLayout(it, defaultOuterFace(it, DrawStyle.DRAW2))

@@ -55,11 +55,11 @@ class RotationSystem(rows: List<List<Int>>) {
     /** All rows reversed (the mirror image, pyrslib's `calculate_mirrored`). */
     fun mirrored(): RotationSystem = RotationSystem(rows.map { it.reversed() })
 
-    /** The system relabelled by [perm]: old vertex `perm[i]` becomes `i`. */
-    fun relabelled(perm: List<Int>): RotationSystem = sub(perm)
+    /** The system relabeled by [perm]: old vertex `perm[i]` becomes `i`. */
+    fun relabeled(perm: List<Int>): RotationSystem = sub(perm)
 
     /**
-     * pyrslib's `calculate_lexmin`: the smallest [toText] over the labellings that start with an
+     * pyrslib's `calculate_lexmin`: the smallest [toText] over the labelings that start with an
      * ordered pair (a, b) and follow the rotation of a, for the system and its mirror image.
      * Returns the system and the permutation (`perm[i]` is the old vertex of the new vertex `i`).
      */
@@ -86,7 +86,7 @@ class RotationSystem(rows: List<List<Int>>) {
         return best to bestPerm
     }
 
-    /** The natural labelling holds: vertex 0 has the rotation 1, 2, ..., n - 1. */
+    /** The natural labeling holds: vertex 0 has the rotation 1, 2, ..., n - 1. */
     val isNatural: Boolean get() = rows.firstOrNull() == (1 until n).toList()
 
     companion object {

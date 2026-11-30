@@ -8,11 +8,11 @@ import kotlin.math.round
 import kotlin.math.sin
 
 /**
- * The rainbow colour schemes of RotSysView, computed in OKLCH (Manfred, 2026-11-18; rainbow3-2 and
+ * The rainbow color schemes of RotSysView, computed in OKLCH (Manfred, 2026-11-18; rainbow3-2 and
  * rainbow3-k removed 2026-11-19). The structure comes from blurred-memory's `ColorPalettes.kt` (hue
- * sweep, falling lightness), but the colours are OKLCH with chroma [CHROMA], hue `index / count * 360 + 25` degrees and
+ * sweep, falling lightness), but the colors are OKLCH with chroma [CHROMA], hue `index / count * 360 + 25` degrees and
  * lightness in [LMIN]..[LMAX], so that no yellow is too light on white. RotSysView deviates from
- * blurred-memory on purpose here. Reference: `scripts/probe/colour_schemes_preview.py`
+ * blurred-memory on purpose here. Reference: `scripts/probe/color_schemes_preview.py`
  * (`oklch`, `rainbow_ok`, `rainbow2_ok`).
  *
  * Every scheme takes count (here n) and index (here the vertex or edge), and gives 0xAARRGGBB.
@@ -35,7 +35,7 @@ enum class ColorPalette {
         }
     }
 
-    /** The colour for [index] of [count], as 0xAARRGGBB (full alpha). */
+    /** The color for [index] of [count], as 0xAARRGGBB (full alpha). */
     fun color(count: Int, index: Int): Long {
         val n = max(count, 1)
         val i = index.coerceIn(0, n - 1)

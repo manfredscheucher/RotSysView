@@ -163,7 +163,7 @@ class IteratedTutte(
      * Anderson acceleration (type II, Walker and Ni) of the weight iteration `w <- F(w)`, where
      * `F` is the classic weight update [nextWeights] of the embedding of `w`. The last
      * [MEMORY] pairs `(w, F(w))` give a secant model of the residual `F(w) - w`, and the
-     * combination of the `F(w)` with the smallest modelled residual is the next weight vector.
+     * combination of the `F(w)` with the smallest modeled residual is the next weight vector.
      * In the logarithms of the weights, so that every weight counts by its relative change and
      * stays positive. [next] is `F(w)` of the current [weights]; returns the next weights.
      */
@@ -230,7 +230,7 @@ class IteratedTutte(
         convexHullArea(cycle.map { Point(positions[2 * it], positions[2 * it + 1]) })
 
     /**
-     * Solves the Tutte system (every free vertex at the weighted barycentre of its neighbours)
+     * Solves the Tutte system (every free vertex at the weighted barycenter of its neighbors)
      * with Jacobi-preconditioned conjugate gradients, starting from the current positions.
      * Returns false (and keeps the positions) if the result is not finite.
      */
@@ -242,7 +242,7 @@ class IteratedTutte(
         }
         val result = positions.copyOf()
         for (coord in 0..1) {
-            // b: the pull of the fixed neighbours
+            // b: the pull of the fixed neighbors
             val b = DoubleArray(v)
             for (e in 0 until problem.edgeCount) {
                 val a = edges[2 * e]
@@ -259,7 +259,7 @@ class IteratedTutte(
         return true
     }
 
-    /** `A x` for the free vertices: `diag x_i - sum of w_ij x_j` over free neighbours `j`. */
+    /** `A x` for the free vertices: `diag x_i - sum of w_ij x_j` over free neighbors `j`. */
     private fun multiply(x: DoubleArray, diag: DoubleArray, out: DoubleArray) {
         for (i in 0 until v) out[i] = if (fixed[i]) 0.0 else diag[i] * x[i]
         for (e in 0 until problem.edgeCount) {

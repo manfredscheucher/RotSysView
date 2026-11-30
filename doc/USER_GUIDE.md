@@ -11,7 +11,7 @@ the same, except where this manual says otherwise.
 ## What you can do
 
 - Load examples by what they show: the families C_n and T_n for any n you choose, all drawings of K_n
-  for n = 4 to 7 (up to relabelling and mirroring), drawings that are not convex or not h-convex, drawings where
+  for n = 4 to 7 (up to relabeling and mirroring), drawings that are not convex or not h-convex, drawings where
   every edge is crossed, drawings avoiding C_k and T_k, and more from the rotsys-sat repository.
 - Paste and open rotation systems as rotation rows, JSON lines (as rotsys-sat prints them) or Lidický's
   data lines; save them as JSON or text; copy them.
@@ -19,18 +19,18 @@ the same, except where this manual says otherwise.
 - Flip, by clicking a face or from a list; undo and redo.
 - Choose the outer face of the drawing.
 - See the numbers and classes of the rotation system: crossings, flips, drawable, crossing-maximal,
-  natural and lex-min labelling, convex, h-convex, generalized twisted.
+  natural and lex-min labeling, convex, h-convex, generalized twisted.
 - See every crossing pair and the crossings per edge.
-- Edit the rotation system as text and apply it; relabel it to pyrslib's lex-min labelling.
+- Edit the rotation system as text and apply it; relabel it to pyrslib's lex-min labeling.
 - Export a picture as SVG.
-- Choose the drawing style, the colours, the line width and how the drawing is computed; most settings
+- Choose the drawing style, the colors, the line width and how the drawing is computed; most settings
   are remembered.
 
 ## Basics
 
 - A rotation system of K_n gives, for every vertex, the counterclockwise order of its edges (that is, of
   the other vertices). Vertices are numbered from 0, as in pyrslib and rotsys-sat.
-- A rotation system is drawable if it contains none of the obstructions Π4o, Π5,1o, Π5,2o (Bergold,
+- A rotation system is drawable if it contains none of the obstructions Pi4o, Pi5,1o, Pi5,2o (Bergold,
   Scheucher, Theorem 3). A system that is not drawable can still be loaded; it is shown without a
   drawing, with the obstruction it contains.
 - The drawing is a planarization (every crossing becomes a vertex), embedded by an iterated Tutte
@@ -75,7 +75,7 @@ supergroup and group can be opened; an open one starts with what it shows. The s
 entry clears the selection.
 
 - Database
-  - All drawings of small K_n: every simple drawing of K_n for n = 4 to 7 up to relabelling and
+  - All drawings of small K_n: every simple drawing of K_n for n = 4 to 7 up to relabeling and
     mirroring, 2, 5, 102 and 11556 drawings, enumerated with rotsys-sat. The counts are those of
     Aichholzer et al. (enumerated up to n = 8) and OEIS A276110.
 - SAT framework examples (rotsys-sat)
@@ -132,7 +132,7 @@ for such an edit.
 - Pan by dragging, or with two fingers.
 - Fit: View → Fit, Home or `0`.
 - Loading, switching in a set and changing the style fit the view. Flips, Apply, Relabel, undo and redo
-  do not. When the canvas changes size (window, widgets, dividers), the view keeps its centre and zoom.
+  do not. When the canvas changes size (window, widgets, dividers), the view keeps its center and zoom.
 - Pointing at an edge thickens it and names it ("edge {0,1}") in the lower left corner.
 - Settings → Vertex numbers turns the numbers next to the vertices on and off.
 
@@ -177,8 +177,8 @@ The Properties widget shows the number of crossings and of possible flips in lar
 | n | number of vertices |
 | drawable | yes, or no with "contains <obstruction> on <vertices>" (then nothing else is shown) |
 | crossing-maximal | every K4 has a crossing; the number of K4s in brackets |
-| natural labelling | vertex 0 has the rotation 1, 2, ..., n-1 |
-| lex-min labelling | the system is in pyrslib's lex-min labelling |
+| natural labeling | vertex 0 has the rotation 1, 2, ..., n-1 |
+| lex-min labeling | the system is in pyrslib's lex-min labeling |
 
 Classes (yes or no): convex, h-convex, generalized twisted (the forbidden configurations of
 rotsys-sat). Below, once the drawing is there, the size of the planarization: vertices, edges, faces.
@@ -194,7 +194,7 @@ Edit one and press Apply, or Revert to go back. Text that is not a rotation syst
 with the reason, and the edit stays. Apply is one undo step. An unapplied edit survives closing the
 widget.
 
-Below, "Lex-min labelling (pyrslib)" shows the system in pyrslib's lex-min labelling and which old vertex
+Below, "Lex-min labeling (pyrslib)" shows the system in pyrslib's lex-min labeling and which old vertex
 becomes which new one. Relabel switches to it (one undo step); it is disabled when the system is already
 lex-min.
 
@@ -216,14 +216,14 @@ system that is not drawable it says "Not drawable."
 
 The Settings widget has three groups and one "Reset to defaults" for all of them.
 
-- Display: Style (pyrslib draw2, the default, or rotsys-sat rotsys_draw), Colour scheme, Line width (0.5
+- Display: Style (pyrslib draw2, the default, or rotsys-sat rotsys_draw), Color scheme, Line width (0.5
   to 8 px, default 5) and Vertex numbers.
-  - draw2 colours every edge in its own colour and draws the vertices black.
-  - rotsys_draw draws edge ab in the colour of a, dashed in the colour of b, and the vertices in their
-    colours.
-  - Colour scheme: "as the style" (the default: rainbow for draw2, Ipe for rotsys_draw), rainbow,
-    rainbow2, Standard (12 colours) or "Ipe (rotsys_draw)" (17 colours). When there are more edges or
-    vertices than Standard or Ipe has colours, rainbow is used instead (no colour twice).
+  - draw2 colors every edge in its own color and draws the vertices black.
+  - rotsys_draw draws edge ab in the color of a, dashed in the color of b, and the vertices in their
+    colors.
+  - Color scheme: "as the style" (the default: rainbow for draw2, Ipe for rotsys_draw), rainbow,
+    rainbow2, Standard (12 colors) or "Ipe (rotsys_draw)" (17 colors). When there are more edges or
+    vertices than Standard or Ipe has colors, rainbow is used instead (no color twice).
 - Widgets: Max. widgets (1 to 5, default 2).
 - Layout, for the drawing only:
   - Planarization: "routing (default)", "SAT (rotsys_draw)" or "search (pyrslib draw2)". Routing inserts
@@ -256,7 +256,7 @@ Help → Visualization explains the planarization, the Tutte iteration and the o
   to the file chooser.
 - **Export...**: the shown rotation system as Rotations or JSON in a text field, with Copy. This does not
   count as saving.
-- **Export SVG...** saves the drawing as shown (style, colour scheme, line width, vertex numbers, outer
+- **Export SVG...** saves the drawing as shown (style, color scheme, line width, vertex numbers, outer
   face) on a white square. It always contains the whole drawing, not the current zoom. It does not count
   as saving either.
 

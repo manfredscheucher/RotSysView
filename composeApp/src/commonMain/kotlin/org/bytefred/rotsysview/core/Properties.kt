@@ -2,7 +2,7 @@ package org.bytefred.rotsysview.core
 
 /**
  * A forbidden sub-configuration of rotsys-sat (`forbid_subrs`): [rows] is a rotation system on
- * `0 until k`; a system contains it if some injective labelling `I` of its vertices makes every
+ * `0 until k`; a system contains it if some injective labeling `I` of its vertices makes every
  * `a` see `I[b], I[c], I[d]` counterclockwise for all `b, c, d` in row `a` (in row order), or
  * clockwise for all of them (the mirror image).
  */
@@ -17,12 +17,12 @@ class Pattern(val name: String, val rows: List<List<Int>>) {
         }
     }
 
-    /** The checks by the largest pattern vertex in them: they can be decided once that one is labelled. */
+    /** The checks by the largest pattern vertex in them: they can be decided once that one is labeled. */
     private val checksAt: List<List<IntArray>> = List(k) { i -> checks.filter { it.max() == i } }
 
     /**
-     * A labelling (`I[i]` is the vertex of pattern vertex `i`) under which [rs] contains this
-     * pattern, or null. The labelling is built vertex by vertex; a partial one is dropped as soon
+     * A labeling (`I[i]` is the vertex of pattern vertex `i`) under which [rs] contains this
+     * pattern, or null. The labeling is built vertex by vertex; a partial one is dropped as soon
      * as its decided checks rule out both the pattern and its mirror image.
      */
     fun findIn(rs: RotationSystem): List<Int>? {
@@ -53,13 +53,13 @@ class Pattern(val name: String, val rows: List<List<Int>>) {
 
     companion object {
         /** Pi_4^o: the non-drawable pre-rotation system on 4 vertices (`--valid4tuples`). */
-        val PI4 = Pattern("Π4o", listOf(listOf(1, 2, 3), listOf(0, 2, 3), listOf(0, 1, 3), listOf(0, 2, 1)))
+        val PI4 = Pattern("Pi4o", listOf(listOf(1, 2, 3), listOf(0, 2, 3), listOf(0, 1, 3), listOf(0, 2, 1)))
 
         /** Pi_5,1^o ("forbidden type I", `--valid5tuples`). */
-        val PI51 = Pattern("Π5,1o", listOf(listOf(1, 2, 3, 4), listOf(0, 2, 3, 4), listOf(0, 3, 1, 4), listOf(0, 4, 2, 1), listOf(0, 3, 1, 2)))
+        val PI51 = Pattern("Pi5,1o", listOf(listOf(1, 2, 3, 4), listOf(0, 2, 3, 4), listOf(0, 3, 1, 4), listOf(0, 4, 2, 1), listOf(0, 3, 1, 2)))
 
         /** Pi_5,2^o ("forbidden type II", `--valid5tuples`). */
-        val PI52 = Pattern("Π5,2o", listOf(listOf(1, 2, 3, 4), listOf(0, 2, 4, 3), listOf(0, 3, 1, 4), listOf(0, 4, 2, 1), listOf(0, 1, 3, 2)))
+        val PI52 = Pattern("Pi5,2o", listOf(listOf(1, 2, 3, 4), listOf(0, 2, 4, 3), listOf(0, 3, 1, 4), listOf(0, 4, 2, 1), listOf(0, 1, 3, 2)))
 
         /** The obstructions of drawability (Theorem 3 of Bergold, Scheucher, arXiv:2504.02650). */
         val OBSTRUCTIONS = listOf(PI4, PI51, PI52)
@@ -72,7 +72,7 @@ class Pattern(val name: String, val rows: List<List<Int>>) {
 
         /** `--hconvex` (on top of convex). */
         val HCONVEX = Pattern(
-            "Π6oh",
+            "Pi6oh",
             listOf(listOf(1, 2, 3, 4, 5), listOf(0, 2, 3, 4, 5), listOf(0, 1, 5, 3, 4), listOf(0, 1, 2, 4, 5), listOf(0, 1, 2, 3, 5), listOf(0, 1, 3, 4, 2)),
         )
 
@@ -106,7 +106,7 @@ fun firstObstruction(rs: RotationSystem, patterns: List<Pattern>): Obstruction? 
     return null
 }
 
-/** The first of Π4o, Π5,1o, Π5,2o in [rs], or null if it is drawable (Theorem 3). */
+/** The first of Pi4o, Pi5,1o, Pi5,2o in [rs], or null if it is drawable (Theorem 3). */
 fun RotationSystem.obstruction(): Obstruction? = firstObstruction(this, Pattern.OBSTRUCTIONS)
 
 val RotationSystem.isDrawable: Boolean get() = obstruction() == null
@@ -159,7 +159,7 @@ fun binomial(n: Int, k: Int): Long {
 /**
  * pyrslib's `enumerate_crossing_pairs` (used by draw2.sage): for every 4-subset, the lex-min of
  * the sub-system decides (`four_indices_have_crossing`: the number of rows with an even number of
- * inversions is not 2) and its labelling names the crossing edges.
+ * inversions is not 2) and its labeling names the crossing edges.
  */
 fun RotationSystem.crossingPairsPyrslib(): List<Pair<Edge, Edge>> {
     val result = ArrayList<Pair<Edge, Edge>>()

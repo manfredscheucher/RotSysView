@@ -5,9 +5,9 @@ import org.bytefred.rotsysview.core.ColorPalette
 import org.bytefred.rotsysview.core.DrawStyle
 
 /**
- * The colours of the drawing (Settings widget). draw2 colours the edges (sage's `color_by_label`:
+ * The colors of the drawing (Settings widget). draw2 colors the edges (sage's `color_by_label`:
  * a rainbow over the edges), rotsys_draw the vertices (`IPE_COLORS`; an edge ab is drawn in the
- * colour of a, dashed in the colour of b). [AUTO] takes what the chosen style does.
+ * color of a, dashed in the color of b). [AUTO] takes what the chosen style does.
  */
 enum class ColorScheme(val label: String, private val palette: ColorPalette?, private val list: List<Color>?) {
     AUTO("as the style", null, null),
@@ -17,10 +17,10 @@ enum class ColorScheme(val label: String, private val palette: ColorPalette?, pr
     IPE("Ipe (rotsys_draw)", null, IPE_COLORS),
     ;
 
-    /** The colour of item [i] of [count] (an edge in draw2, a vertex in rotsys_draw) for [style]. */
+    /** The color of item [i] of [count] (an edge in draw2, a vertex in rotsys_draw) for [style]. */
     fun color(i: Int, count: Int, style: DrawStyle): Color {
         val chosen = if (this == AUTO) (if (style == DrawStyle.DRAW2) RAINBOW else IPE) else this
-        // a fixed list with fewer colours than items would repeat colours: rainbow instead (Manfred, 2026-11-21)
+        // a fixed list with fewer colors than items would repeat colors: rainbow instead (Manfred, 2026-11-21)
         val scheme = if ((chosen.list?.size ?: Int.MAX_VALUE) < count) RAINBOW else chosen
         scheme.palette?.let { return Color(it.color(count, i).toInt()) }
         return scheme.list!![i]
@@ -31,7 +31,7 @@ enum class ColorScheme(val label: String, private val palette: ColorPalette?, pr
     }
 }
 
-/** The Standard colours of ArrView (item i gets colour i; more items than colours: rainbow). */
+/** The Standard colors of ArrView (item i gets color i; more items than colors: rainbow). */
 private val STANDARD_COLORS = listOf(
     Color(0xFFE53935), Color(0xFF1E88E5), Color(0xFF43A047), Color(0xFFFB8C00), Color(0xFF8E24AA),
     Color(0xFF00ACC1), Color(0xFF6D4C41), Color(0xFFD81B60), Color(0xFF7CB342), Color(0xFF3949AB),

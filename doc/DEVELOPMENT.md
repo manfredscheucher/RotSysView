@@ -78,8 +78,8 @@ Provenance:
 
 | `composeApp/examples/` | Source |
 |---|---|
-| `all/n{4..7}-all.json` | rotsys-sat `sat/rotsys.py n -a -lex -r2f`: all drawings up to relabelling and mirroring, 2, 5, 102, 11556 (OEIS A276110; Aichholzer et al., Graphs and Combinatorics 2015, enumerated them up to n = 8) |
-| `convexity/*` | the obstructions Π of rotsys-sat `rotsys.py` (Bergold, Scheucher, arXiv:2504.02650) |
+| `all/n{4..7}-all.json` | rotsys-sat `sat/rotsys.py n -a -lex -r2f`: all drawings up to relabeling and mirroring, 2, 5, 102, 11556 (OEIS A276110; Aichholzer et al., Graphs and Combinatorics 2015, enumerated them up to n = 8) |
+| `convexity/*` | the obstructions Pi of rotsys-sat `rotsys.py` (Bergold, Scheucher, arXiv:2504.02650) |
 | other groups | rotsys-sat `examples/`, the file named in each `"source"` |
 
 ## Web check

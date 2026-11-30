@@ -56,7 +56,7 @@ class Planarization(
  *
  * Returns null if no planarization exists (not drawable).
  */
-fun planarizeDraw2(rs: RotationSystem, random: Random = Random.Default, cancelled: () -> Boolean = { false }): Planarization? {
+fun planarizeDraw2(rs: RotationSystem, random: Random = Random.Default, canceled: () -> Boolean = { false }): Planarization? {
     val n = rs.n
     val pairs = rs.crossingPairsPyrslib()
     val index = HashMap<Pair<Edge, Edge>, Int>()
@@ -76,12 +76,12 @@ fun planarizeDraw2(rs: RotationSystem, random: Random = Random.Default, cancelle
 
     fun rec(k: Int): Boolean {
         if (k == all.size) return true
-        if (cancelled()) return false
+        if (canceled()) return false
         val e = all[k]
         val onE = crossesOf.getValue(e).map { crossingVertex(e, it) }
         val perms = permutations(onE).shuffled(random)
         for (order in perms) {
-            if (cancelled()) return false
+            if (canceled()) return false
             val verts = listOf(e.a) + order + e.b
             val added = ArrayList<Pair<Int, Int>>()
             for (i in 1 until verts.size) {
@@ -152,20 +152,20 @@ internal fun biconnectedComponents(vertexCount: Int, adj: List<Set<Int>>): List<
     val result = ArrayList<List<Pair<Int, Int>>>()
     val edgeStack = ArrayList<Pair<Int, Int>>()
     var time = 0
-    val neighbours = Array(vertexCount) { adj[it].toIntArray() }
+    val neighbors = Array(vertexCount) { adj[it].toIntArray() }
     for (root in 0 until vertexCount) {
-        if (disc[root] >= 0 || neighbours[root].isEmpty()) continue
+        if (disc[root] >= 0 || neighbors[root].isEmpty()) continue
         disc[root] = time
         low[root] = time
         time++
-        // frames: vertex, parent, next neighbour index
+        // frames: vertex, parent, next neighbor index
         val stack = ArrayList<IntArray>()
         stack += intArrayOf(root, -1, 0)
         while (stack.isNotEmpty()) {
             val frame = stack.last()
             val u = frame[0]
-            if (frame[2] < neighbours[u].size) {
-                val v = neighbours[u][frame[2]++]
+            if (frame[2] < neighbors[u].size) {
+                val v = neighbors[u][frame[2]++]
                 if (v == frame[1]) continue
                 if (disc[v] < 0) {
                     edgeStack += u to v

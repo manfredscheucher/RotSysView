@@ -7,15 +7,15 @@ import org.bytefred.rotsysview.core.Edge
 import org.bytefred.rotsysview.core.Point
 import org.bytefred.rotsysview.core.RotDrawing
 
-/** One curve to draw: an edge of K_n in a colour, maybe dashed (canvas and SVG draw the same list). */
+/** One curve to draw: an edge of K_n in a color, maybe dashed (canvas and SVG draw the same list). */
 class CurveStroke(val edge: Edge, val pieces: List<Cubic>, val color: Color, val dashed: Boolean)
 
 /** A vertex mark: position, fill and label (as `graph_2_ipe` writes them). */
 class VertexMark(val vertex: Int, val at: Point, val fill: Color, val labelColor: Color)
 
 /**
- * The curves of [d] in [scheme]: draw2, one curve per edge in the colour of its edge (edges in
- * `combinations` order); rotsys_draw, edge ab in the colour of a and dashed on top in the colour of b.
+ * The curves of [d] in [scheme]: draw2, one curve per edge in the color of its edge (edges in
+ * `combinations` order); rotsys_draw, edge ab in the color of a and dashed on top in the color of b.
  */
 fun curveStrokes(d: RotDrawing, scheme: ColorScheme): List<CurveStroke> {
     val n = d.rs.n
@@ -29,7 +29,7 @@ fun curveStrokes(d: RotDrawing, scheme: ColorScheme): List<CurveStroke> {
     }
 }
 
-/** The vertices: black disks (draw2) or disks in the vertex colours (rotsys_draw), labelled with their number. */
+/** The vertices: black disks (draw2) or disks in the vertex colors (rotsys_draw), labeled with their number. */
 fun vertexMarks(d: RotDrawing, scheme: ColorScheme): List<VertexMark> = d.vertices.mapIndexed { v, at ->
     when (d.style) {
         DrawStyle.DRAW2 -> VertexMark(v, at, Color.Black, Color.Black)

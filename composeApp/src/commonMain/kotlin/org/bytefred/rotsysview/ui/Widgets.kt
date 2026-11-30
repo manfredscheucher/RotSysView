@@ -113,9 +113,9 @@ private fun PropertiesWidget(state: AppState) {
         return
     }
     ValueRow("crossing-maximal", yesNo(crossingMaximal(rs.n, crossings)) + " (${binomial(rs.n, 4)} K4s)")
-    ValueRow("natural labelling", yesNo(rs.isNatural))
+    ValueRow("natural labeling", yesNo(rs.isNatural))
     val (lex, _) = remember(rs) { rs.lexmin() }
-    ValueRow("lex-min labelling", yesNo(lex == rs))
+    ValueRow("lex-min labeling", yesNo(lex == rs))
     Heading("Classes")
     ValueRow("convex", yesNo(remember(rs) { rs.isConvex }))
     ValueRow("h-convex", yesNo(remember(rs) { rs.isHConvex }))
@@ -146,11 +146,11 @@ private fun EncodingWidget(state: AppState) {
     DraftEditor(state, TextFormat.ROWS, wrap = false)
     Heading(TextFormat.JSON.label)
     DraftEditor(state, TextFormat.JSON, wrap = true, copy = true)
-    Heading("Lex-min labelling (pyrslib)")
+    Heading("Lex-min labeling (pyrslib)")
     val (lex, perm) = remember(state.rs) { state.rs.lexmin() }
     Text(lex.toJson(), style = MonoStyle, modifier = Modifier.testTag("lexmin"))
     Text("new vertex i = old vertex ${perm.joinToString(" ")}", style = MaterialTheme.typography.bodySmall)
-    OutlinedButton(onClick = { state.relabel(lex, "Relabelled to the lex-min labelling") }, enabled = lex != state.rs) { Text("Relabel") }
+    OutlinedButton(onClick = { state.relabel(lex, "Relabeled to the lex-min labeling") }, enabled = lex != state.rs) { Text("Relabel") }
 }
 
 /**
@@ -296,7 +296,7 @@ private fun LinkEntry(state: AppState, label: String, tag: String, highlight: Hi
     )
 }
 
-/** Display (style, colours, line width, labels), Widgets (max. widgets) and Layout (iterations, eps), and Reset to defaults. */
+/** Display (style, colors, line width, labels), Widgets (max. widgets) and Layout (iterations, eps), and Reset to defaults. */
 @Composable
 private fun SettingsWidget(state: AppState) {
     val settings = state.layoutSettings
@@ -307,7 +307,7 @@ private fun SettingsWidget(state: AppState) {
         state.changeStyle(it)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Colour scheme", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text("Color scheme", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         SelectField(null, state.colorScheme.label, ColorScheme.entries, { it.label }, Modifier.width(150.dp).testTag("color-scheme")) {
             state.colorScheme = it
         }

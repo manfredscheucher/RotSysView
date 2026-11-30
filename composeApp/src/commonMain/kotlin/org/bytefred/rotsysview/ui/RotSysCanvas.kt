@@ -68,7 +68,7 @@ class ViewTransform {
         scale = newScale
     }
 
-    /** New canvas size (e.g. a widget column opened or closed): the view keeps its centre. */
+    /** New canvas size (e.g. a widget column opened or closed): the view keeps its center. */
     fun resize(newSize: IntSize) {
         // keep the last real size while the canvas is squeezed to nothing
         if (newSize.width == 0 || newSize.height == 0) return

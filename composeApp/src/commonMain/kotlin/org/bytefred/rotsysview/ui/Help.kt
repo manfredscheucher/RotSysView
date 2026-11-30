@@ -93,7 +93,7 @@ private val GENERAL_TEXT = listOf(
         "the flips that give a drawable rotation system. Faces at the corners of a flip are light yellow: click one " +
         "to flip (a menu if there are several flips). Right-click a face (Ctrl+click on a Mac, long press on " +
         "touch screens) for its flips and Make outer face. Drag to pan, zoom with the wheel or by pinching.",
-    "A rotation system is drawable if it contains none of the obstructions Π4o, Π5,1o, Π5,2o (Bergold, " +
+    "A rotation system is drawable if it contains none of the obstructions Pi4o, Pi5,1o, Pi5,2o (Bergold, " +
         "Scheucher, Theorem 3, after Kynčl). Anything else is shown with the obstruction it contains.",
     "In the Rotation system menu, Examples... has the families C_n and T_n (choose n) and " +
         "rotation systems grouped by what they show, e.g. all drawings of K_n for n ≤ 7. Loading a member of a set opens the whole set: < and > in the " +
@@ -110,7 +110,7 @@ private val VISUALIZATION_TEXT = listOf(
         "or by draw2.sage's search (Settings, Planarization). Each gives a drawing with this rotation system, not necessarily the same one; SAT and the " +
         "search are slow from n = 6 on.",
     "Iterated Tutte embedding: the outer face is a regular polygon and every other vertex sits at the weighted " +
-        "average of its neighbours. The first embedding has equal weights; then each edge weight moves towards " +
+        "average of its neighbors. The first embedding has equal weights; then each edge weight moves towards " +
         "the squared edge length and grows with the areas of its two faces, and the graph is embedded again, up " +
         "to Max. iterations times (draw2: 100, rotsys_draw: 20).",
     "Every edge is a B-spline through its crossings. The outer face is the face with the fewest crossings " +
@@ -121,13 +121,13 @@ private val WIDGETS_TEXT = listOf(
     "Widgets are columns next to the canvas (below it on a narrow window). The toolbar and the View menu " +
         "show and hide them.",
     "Properties: n, the number of crossings and flips, whether the system is drawable, crossing-maximal (every K4 " +
-        "crossed), naturally labelled (vertex 0 sees 1, 2, ..., n-1) or lex-min labelled, convex, h-convex and " +
+        "crossed), naturally labeled (vertex 0 sees 1, 2, ..., n-1) or lex-min labeled, convex, h-convex and " +
         "generalized twisted (the forbidden configurations of rotsys-sat), and the size of the planarization.",
     "Encoding: the rotations, one line per vertex, and the same as a JSON line; edit them and press Apply. " +
-        "Below, pyrslib's lex-min labelling; Relabel switches to it.",
+        "Below, pyrslib's lex-min labeling; Relabel switches to it.",
     "Crossings: every crossing pair {a,b}×{c,d} and the crossings per edge; pointing at one highlights its edges.",
     "Flips: the possible flips; click one to flip, pointing at one highlights its edges and faces.",
-    "Settings: the style (pyrslib draw2 or rotsys-sat rotsys_draw), colours, line width, vertex numbers, the " +
+    "Settings: the style (pyrslib draw2 or rotsys-sat rotsys_draw), colors, line width, vertex numbers, the " +
         "number of widgets open at once, the planarization (routing, SAT or draw2's search) and the parameters of " +
         "the Tutte iteration (max. iterations, eps).",
 )

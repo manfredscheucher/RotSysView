@@ -60,7 +60,7 @@ git logs, Manfred's global rules (`~/.claude/CLAUDE.md`) and the PoCoView memory
   acceleration, tables), found not to match classic, and not shipped; the question went to Manfred.
   See `ArrView/doc/SPEC.md:2026-11-19 Layout implementation: classic / optimized`.
 
-## 2. Drawing / visualisation
+## 2. Drawing / visualization
 
 - **Iterated weighted Tutte: the sage code, not the paper.** The paper's formula taken literally
   collapsed the start example. draw7.sage: first iteration weights `1e-6`, then `w + 0.1(|uv|^2 - w)`
@@ -110,10 +110,10 @@ git logs, Manfred's global rules (`~/.claude/CLAUDE.md`) and the PoCoView memory
 - **Layout off the UI thread**: one embedding per `step()` with `yield()` (web stays responsive);
   cancel on change, keep the old drawing until the new one is done, ignore clicks on a stale drawing,
   cache the last 32. See `ArrView/doc/SPEC.md:2026-11-17 Phase 3a`.
-- **Coloured crossings only from real data**: ArrView reads them from the website's ipe drawings,
+- **Colored crossings only from real data**: ArrView reads them from the website's ipe drawings,
   tests them (isomorphic, proper, on a triangle), shows them only while the arrangement equals the
-  stored example. "Do not invent colourings." See `ArrView/doc/SPEC.md:2026-11-19 Examples by purpose`.
-- **Colour schemes**: Standard (default), rainbow, rainbow2, in OKLCH (C 0.16, L 0.42..0.72); unknown
+  stored example. "Do not invent colorings." See `ArrView/doc/SPEC.md:2026-11-19 Examples by purpose`.
+- **Color schemes**: Standard (default), rainbow, rainbow2, in OKLCH (C 0.16, L 0.42..0.72); unknown
   stored enum -> default; line width 0.5..8, default 4; "3.0" not "3" on the web (`oneDecimal`). See
   `ArrView/doc/SPEC.md:2026-11-18 Rainbow schemes in OKLCH`, `ArrView/.../core/ColorPalettes.kt`.
 - **Exact integers (PoCoView)**: Long coordinates, exact orientations. "Snap with grid refinement":
@@ -167,7 +167,7 @@ git logs, Manfred's global rules (`~/.claude/CLAUDE.md`) and the PoCoView memory
   `PoCoView/doc/GUI_SPEC.md:Adopt ktoy's look` (review fixes 12, 13).
 - **Fit / resize**: fit after a load, to the new drawing (commit `18f1448`). Coordinator's settled
   rule: refit on resize unless the user zoomed or panned. Note: today's `ViewTransform.resize` in both
-  apps only keeps centre and zoom (`ArrView/.../ui/ArrangementCanvas.kt:resize`).
+  apps only keeps center and zoom (`ArrView/.../ui/ArrangementCanvas.kt:resize`).
 - **Input**: right-click, Ctrl+click (Mac), long press (touch, web) open the context menu (ktoy
   `MenuGestures`); moving < 4 px is a click, a drag pans. See `ArrView/doc/SPEC.md:2026-11-18 Long
   press opens the face menu`, `:Outer face clickable`.
@@ -217,7 +217,7 @@ git logs, Manfred's global rules (`~/.claude/CLAUDE.md`) and the PoCoView memory
 
 - **Misread assert**: the py3-only `assert(2 not in deg)` read as "no digons in the original". Read
   all versions, run them. See section 1.
-- **Unverified links / names**: the website links a wrong arXiv id for the colourings paper and
+- **Unverified links / names**: the website links a wrong arXiv id for the colorings paper and
   "arxiv.org/abs/todo" for digongraphs; `n8_koester` has 7 circles. Verify, and note source errors in
   the spec. See `ArrView/doc/SPEC.md:2026-11-19 Examples by purpose`.
 - **Website hedge copied**: "maybe the maximum" for n = 8, 9 although the research data had the maxima

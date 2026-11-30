@@ -67,7 +67,7 @@ class CoreTest {
         for (rs in all(5)) {
             val (lex, perm) = rs.lexmin()
             assertTrue(lex.isNatural, "$lex")
-            assertEquals(lex, rs.relabelled(perm).let { if (it == lex) it else it.mirrored() })
+            assertEquals(lex, rs.relabeled(perm).let { if (it == lex) it else it.mirrored() })
         }
     }
 

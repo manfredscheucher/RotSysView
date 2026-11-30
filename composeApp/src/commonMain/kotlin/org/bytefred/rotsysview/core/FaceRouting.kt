@@ -15,14 +15,14 @@ package org.bytefred.rotsysview.core
  *
  * Returns null if there is none.
  */
-fun planarizeRouting(rs: RotationSystem, cancelled: () -> Boolean = { false }): Planarization? {
+fun planarizeRouting(rs: RotationSystem, canceled: () -> Boolean = { false }): Planarization? {
     if (rs.n < 2) return null
     val crossing = HashSet<Pair<Edge, Edge>>()
     for (c in rs.crossings()) {
         crossing += c.e to c.f
         crossing += c.f to c.e
     }
-    return insertStar(rs, PlaneMap(rs.n), 1, listOf(Edge(0, 1)), crossing, cancelled)?.toPlanarization(rs)
+    return insertStar(rs, PlaneMap(rs.n), 1, listOf(Edge(0, 1)), crossing, canceled)?.toPlanarization(rs)
 }
 
 /**
@@ -39,13 +39,13 @@ private fun insertStar(
     k: Int,
     remaining: List<Edge>,
     crossing: Set<Pair<Edge, Edge>>,
-    cancelled: () -> Boolean,
+    canceled: () -> Boolean,
 ): PlaneMap? {
     if (remaining.isEmpty()) {
         if (k + 1 == rs.n) return map
-        return insertStar(rs, map, k + 1, (0..k).map { Edge(it, k + 1) }, crossing, cancelled)
+        return insertStar(rs, map, k + 1, (0..k).map { Edge(it, k + 1) }, crossing, canceled)
     }
-    if (cancelled()) return null
+    if (canceled()) return null
     fun required(e: Edge) = map.edges().filter { (e to it) in crossing }.toSet()
     val e: Edge
     if (map.rot[k].isEmpty()) {
@@ -54,7 +54,7 @@ private fun insertStar(
         var best: Edge? = null
         var bestCount = Int.MAX_VALUE
         for (f in remaining) {
-            val count = map.routes(rs, f.b, f.a, required(f), cancelled).take(2).count()
+            val count = map.routes(rs, f.b, f.a, required(f), canceled).take(2).count()
             if (count == 0) return null
             if (count < bestCount) {
                 best = f
@@ -68,10 +68,10 @@ private fun insertStar(
     val fresh = map.rot[k].isEmpty()
     val u = if (fresh) e.a else e.b
     val v = if (fresh) e.b else e.a
-    for (route in map.routes(rs, u, v, required(e), cancelled)) {
+    for (route in map.routes(rs, u, v, required(e), canceled)) {
         val next = map.copy()
         next.insert(rs, u, v, e, route)
-        insertStar(rs, next, k, remaining - e, crossing, cancelled)?.let { return it }
+        insertStar(rs, next, k, remaining - e, crossing, canceled)?.let { return it }
     }
     return null
 }
@@ -80,9 +80,9 @@ private fun insertStar(
 private class Crossed(val x: Int, val y: Int)
 
 /**
- * A plane map: per vertex the counterclockwise rotation of its neighbours; per segment the edge of
+ * A plane map: per vertex the counterclockwise rotation of its neighbors; per segment the edge of
  * K_n it belongs to. Vertices `0 until n` are those of K_n, the others are crossings. The face to
- * the left of the dart (x -> y) continues with (y -> z), z the neighbour before x around y.
+ * the left of the dart (x -> y) continues with (y -> z), z the neighbor before x around y.
  */
 private class PlaneMap(val n: Int) {
     val rot = ArrayList<MutableList<Int>>()
@@ -110,7 +110,7 @@ private class PlaneMap(val n: Int) {
     fun edges(): Set<Edge> = owner.values.toSet()
 
     /** The K_n vertex reached from vertex [a] along its first segment towards K_n vertex [t] (a in K_n). */
-    fun firstNeighbour(a: Int, t: Int): Int? = rot[a].firstOrNull { owner[key(a, it)] == Edge(minOf(a, t), maxOf(a, t)) }
+    fun firstNeighbor(a: Int, t: Int): Int? = rot[a].firstOrNull { owner[key(a, it)] == Edge(minOf(a, t), maxOf(a, t)) }
 
     /** All faces as dart lists (x, y). */
     fun faces(): List<List<Pair<Int, Int>>> {
@@ -140,18 +140,18 @@ private class PlaneMap(val n: Int) {
 
     /**
      * Where the new edge to K_n vertex [t] leaves K_n vertex [a]: the face and the index of the dart
-     * that starts the corner (the dart (a -> p), p the planarization neighbour before t around a),
+     * that starts the corner (the dart (a -> p), p the planarization neighbor before t around a),
      * or null if a has no edges yet.
      */
     fun wedge(rs: RotationSystem, faces: List<List<Pair<Int, Int>>>, a: Int, t: Int): Pair<Int, Int>? {
         if (rot[a].isEmpty()) return null
-        // the K_n neighbours of a so far, in the order of the rotation of a; t's predecessor among them
-        val targets = rs.rows[a].filter { it == t || firstNeighbour(a, it) != null }
+        // the K_n neighbors of a so far, in the order of the rotation of a; t's predecessor among them
+        val targets = rs.rows[a].filter { it == t || firstNeighbor(a, it) != null }
         val i = targets.indexOf(t)
         val pred = targets[(i - 1 + targets.size) % targets.size]
         val succ = targets[(i + 1) % targets.size]
-        val p = firstNeighbour(a, pred)!!
-        val q = firstNeighbour(a, succ)!!
+        val p = firstNeighbor(a, pred)!!
+        val q = firstNeighbor(a, succ)!!
         // the wedge from p counterclockwise to q is the corner with darts (q -> a), (a -> p)
         for ((f, face) in faces.withIndex()) for ((j, d) in face.withIndex()) {
             if (d.first == a && d.second == p) {
@@ -168,7 +168,7 @@ private class PlaneMap(val n: Int) {
      * lists of crossed darts, one after the other (lazily). If [v] has no edges yet, a route may end
      * in any face (v is placed there).
      */
-    fun routes(rs: RotationSystem, u: Int, v: Int, required: Set<Edge>, cancelled: () -> Boolean): Sequence<List<Crossed>> = sequence {
+    fun routes(rs: RotationSystem, u: Int, v: Int, required: Set<Edge>, canceled: () -> Boolean): Sequence<List<Crossed>> = sequence {
         val faces = faces()
         if (faces.isEmpty()) {
             if (required.isEmpty()) yield(emptyList())
@@ -192,7 +192,7 @@ private class PlaneMap(val n: Int) {
 
         // entry: position on the boundary of f (2j corner, 2j + 1 segment), or -1 (free start)
         suspend fun SequenceScope<List<Crossed>>.go(f: Int, entry: Int) {
-            if (cancelled()) return
+            if (canceled()) return
             // finish at v (anywhere in the face if v is new)
             if (crossed.size == required.size && (end == null || f == end.first)) {
                 if (end == null || entry < 0 || !interleaves(f, entry, 2 * end.second)) yield(path.toList())
@@ -230,15 +230,15 @@ private class PlaneMap(val n: Int) {
             chain += x
         }
         chain += v
-        // the ends: u and v get their new neighbour where the rotation says
+        // the ends: u and v get their new neighbor where the rotation says
         fun attach(a: Int, t: Int, nb: Int) {
             if (rot[a].isEmpty()) {
                 rot[a].add(nb)
                 return
             }
-            val targets = rs.rows[a].filter { it == t || firstNeighbour(a, it) != null }
+            val targets = rs.rows[a].filter { it == t || firstNeighbor(a, it) != null }
             val i = targets.indexOf(t)
-            val p = firstNeighbour(a, targets[(i - 1 + targets.size) % targets.size])!!
+            val p = firstNeighbor(a, targets[(i - 1 + targets.size) % targets.size])!!
             rot[a].add(rot[a].indexOf(p) + 1, nb)
         }
         attach(u, v, chain[1])

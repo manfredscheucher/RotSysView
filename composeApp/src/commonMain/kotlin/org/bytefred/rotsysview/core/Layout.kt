@@ -7,13 +7,13 @@ import kotlin.math.sqrt
 enum class DrawStyle(val label: String, val maxIterations: Int) {
     /**
      * pyrslib `sage_scripts/pyrslib.draw2.sage`: outer face with the fewest crossings
-     * (`force_outer_vertices`), 100 iterations, one colour per edge.
+     * (`force_outer_vertices`), 100 iterations, one color per edge.
      */
     DRAW2("pyrslib draw2", 100),
 
     /**
      * rotsys-sat `sat/visualization/rotsys_draw.sage`: outer face of vertices only, else the
-     * largest; 20 iterations; edge ab in the colour of a, dashed in the colour of b; coloured vertices.
+     * largest; 20 iterations; edge ab in the color of a, dashed in the color of b; colored vertices.
      */
     ROTSYS("rotsys-sat rotsys_draw", 20),
 }

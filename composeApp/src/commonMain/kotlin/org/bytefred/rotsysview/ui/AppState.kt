@@ -94,7 +94,7 @@ private data class LayoutKey(val rs: RotationSystem, val style: DrawStyle, val m
 
 /**
  * All GUI state and actions. The drawing (planarization, then iterated Tutte embedding) is computed
- * in a cancellable background job whenever the rotation system, the style, the outer face or the
+ * in a cancelable background job whenever the rotation system, the style, the outer face or the
  * layout settings change; until it is done the canvas says so (after a change of the outer face or the
  * layout settings the previous drawing stays).
  */
@@ -457,7 +457,7 @@ class AppState(
                 else -> null
             }
             PlanarizationMethod.SAT -> planarizeSat(rs)
-            PlanarizationMethod.DRAW2 -> planarizeDraw2(rs, cancelled = { job?.isActive == false }) ?: if (job?.isActive == false) throw CancellationException() else null
+            PlanarizationMethod.DRAW2 -> planarizeDraw2(rs, canceled = { job?.isActive == false }) ?: if (job?.isActive == false) throw CancellationException() else null
         }
     }.also { while (planarizations.size > CACHE_SIZE) planarizations.remove(planarizations.keys.first()) }
 
@@ -669,10 +669,10 @@ class AppState(
         change(next, "Applied the ${format.noun}")
     }
 
-    /** Relabels to pyrslib's lex-min labelling (undoable). */
+    /** Relabels to pyrslib's lex-min labeling (undoable). */
     fun relabel(next: RotationSystem, info: String) {
         if (next == rs) {
-            showInfo("Already in this labelling")
+            showInfo("Already in this labeling")
             return
         }
         change(next, info)

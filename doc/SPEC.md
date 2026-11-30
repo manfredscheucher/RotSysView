@@ -3,6 +3,13 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-11-30: No Greek letters, American spelling, parentheses by judgment
+
+Request (Manfred, via pocoview-06, for all apps): no Greek symbols in the UI, write the word (the
+obstructions are now Pi4o, Pi5,1o, Pi5,2o, Pi6oh); American spelling everywhere (color, center,
+labeling, canceled, neighbor, gray), also in identifiers and docs. Parentheses are not banned: a
+sentence often explains better, but parentheses are fine where they fit. No test for them.
+
 ## 2026-11-30: About layout of all apps
 
 Request (Manfred, via pocoview-06, the same in ktoy, PoCoView, ArrView): About top to bottom: title,
@@ -34,7 +41,7 @@ bei pocoview bitte": forwarded to the PoCoView session).
 Request (Manfred): n5-all showed 6 drawings, the paper and OEIS A276110 count 5 (mirror images are
 not counted twice); the data should come from his own tools, not from lidicky.name. Decisions
 (AskUserQuestion): enumerate with rotsys-sat `rotsys.py n -a -lex` (lexicographic minima up to
-relabelling and mirroring), cite the paper and A276110 as the source (not the tool), and squash the
+relabeling and mirroring), cite the paper and A276110 as the source (not the tool), and squash the
 RotSysView history into one initial commit.
 - n4..n7-all: 2, 5, 102, 11556 drawings, the A276110 values. Lidický's data, the Hill paper and
   its link are gone; About links A276110. Lidický's line format stays readable (Open, Import): Manfred first asked to remove it, then "lass drin".
@@ -74,7 +81,7 @@ apps must not load fonts from fonts.gstatic.com (via turingmachine-ef and pocovi
 
 Request (Manfred, via the coordinator, the same for ArrView and PoCoView): group the examples in
 supergroups with groups inside: "Database" (the complete lists n = 4..7), then "SAT framework examples"
-(the topic groups from rotsys-sat). Same terms and dialog behaviour in all three apps.
+(the topic groups from rotsys-sat). Same terms and dialog behavior in all three apps.
 
 Decisions:
 - Data model: `ExampleSupergroup` (title, description, papers) in display order; every `ExampleGroup`
@@ -128,8 +135,8 @@ Later the same day (Manfred):
   n = 11: "1011").
 - Non-drawable systems (Manfred: "decide sensibly with a reviewer"): no flips (no drawing, so no
   triangles); the Flips widget says "Not drawable.", as Crossings and Properties ("flips -").
-- Colours: Standard (12) and Ipe (17) switch to rainbow when there are more items than colours
-  (draw2 colours edges, so Standard is rainbow from K_6 on; Ipe from n = 18).
+- Colors: Standard (12) and Ipe (17) switch to rainbow when there are more items than colors
+  (draw2 colors edges, so Standard is rainbow from K_6 on; Ipe from n = 18).
 - Descriptions of Empty triangles and Plane Hamiltonian cycles (Manfred: "lucky" is from a paper, look
   it up): from Bergold, Felsner, Reddy, Scheucher, arXiv:2305.09432 (Sections 4.1, 4.3) and Aichholzer
   et al., arXiv:1306.5081 (lucky vertices). n11/n12 h-convex and n11-noT5 are in no paper: only what
@@ -140,7 +147,7 @@ Later the same day (Manfred):
   (Export SVG..., the Help pages, About RotSysView...).
 
 Open (Manfred decides): see the end of the 2026-11-21 report (SAT/draw2 time
-budget, non-drawable flips, colours repeating for large n, descriptions of Empty triangles and Plane
+budget, non-drawable flips, colors repeating for large n, descriptions of Empty triangles and Plane
 Hamiltonian cycles, marking examples that time out, sets notice).
 
 ## 2026-11-21: Examples by property, families C_n / T_n, shortcuts, line width
@@ -200,7 +207,7 @@ Hamiltonian cycles, marking examples that time out, sets notice).
 - `ExamplesTest` checks the claims that can be computed: every `hc_aec` drawing (n = 11..21) is
   h-convex with every edge crossed; n12_GT_noT8 is generalized twisted; the obstructions are what
   they say. The C_k / T_k claims (Ramsey numbers) are not checked.
-- The convex patterns were labelled Π5,1oc / Π5,2oc by Claude, probably swapped (the paper: Π5,1oc
+- The convex patterns were labeled Π5,1oc / Π5,2oc by Claude, probably swapped (the paper: Π5,1oc
   is T5); now named after rotsys.py's comments ("obstruction with 3 crossings", "T5").
 
 ### Routing for large n
@@ -216,7 +223,7 @@ Hamiltonian cycles, marking examples that time out, sets notice).
   n16_hc_aec, n20_hc_aec, n20_hconvex_noC6, n21_hconvex_noC6, n22_hc_aec_sub still backtrack too
   long; the app gives up after 15 s with a note. **TODO**: e.g. try triangle flips of the partial
   drawing when a vertex cannot be inserted, or SAT with the rotations fixed.
-- Pattern search (convex, h-convex, ...) checks each part of the labelling as soon as it is
+- Pattern search (convex, h-convex, ...) checks each part of the labeling as soon as it is
   assigned (same result, h-convex of K_21 in well under a second).
 
 ## 2026-11-19/20: First version
@@ -270,8 +277,8 @@ Hamiltonian cycles, marking examples that time out, sets notice).
   only, else the last largest. Sage's face order is not reproduced (first in our order).
 - Orientation: if the embedding comes out mirrored, x is negated so the drawing shows the rotations
   counterclockwise (a test checks every vertex).
-- Colours: draw2 colours edges (sage `color_by_label`, here the rainbow over the edges);
-  rotsys_draw colours vertices with `IPE_COLORS` (edge ab solid in a's colour, dashed in b's).
+- Colors: draw2 colors edges (sage `color_by_label`, here the rainbow over the edges);
+  rotsys_draw colors vertices with `IPE_COLORS` (edge ab solid in a's color, dashed in b's).
 
 ### Claude's choices (to confirm)
 

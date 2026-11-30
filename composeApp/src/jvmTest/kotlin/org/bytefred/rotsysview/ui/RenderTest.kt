@@ -91,7 +91,7 @@ class RenderTest {
         val s = state()
         s.load("pi51", RotationSystem(Pattern.PI51.rows))
         render(s, "not-drawable.png")
-        assertTrue(s.drawError?.contains("Π5,1o") == true, s.drawError)
+        assertTrue(s.drawError?.contains("Pi5,1o") == true, s.drawError)
         // no drawing, so no triangles to flip
         assertTrue(s.flips.isEmpty())
     }

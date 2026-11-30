@@ -8,7 +8,7 @@
         {
           "id": "all",
           "title": "All drawings of small K_n",
-          "description": "Every simple drawing of K_n for n ≤ 7 up to relabelling and mirroring, as counted in OEIS A276110.",
+          "description": "Every simple drawing of K_n for n ≤ 7 up to relabeling and mirroring, as counted in OEIS A276110.",
           "files": [
             "all/n4-all.json",
             "all/n5-all.json",
