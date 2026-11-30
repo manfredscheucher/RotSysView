@@ -3,6 +3,14 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-11-30: About layout of all apps
+
+Request (Manfred, via pocoview-06, the same in ktoy, PoCoView, ArrView): About top to bottom: title,
+one sentence saying it is a Kotlin app, "The code is open source (MIT): github.com/manfredscheucher/RotSysView"
+(the link inline, opened safely on desktop), "Related links" (the web app, rotsys-sat, OEIS A276110),
+Literature, the buttons Terms & privacy (web), Version information, License texts, and the yellow
+feedback box last. `AppUiTest.aboutLayoutAsInAllApps` checks the order.
+
 ## 2026-11-30: Version information collapsed
 
 Request (Manfred, via pocoview-06, as in ktoy, PoCoView, ArrView): the commit/build line in About is a

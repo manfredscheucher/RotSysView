@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
@@ -275,7 +276,11 @@ private fun WelcomeDialog(close: () -> Unit, showExamples: () -> Unit) {
     )
 }
 
-/** About: description, feedback box, project links and literature, build identity, license texts. */
+/**
+ * About, the layout of all of Manfred's apps (ktoy, PoCoView, ArrView): description, open source line,
+ * related links and literature, the collapsed Terms & privacy (web), version information and license
+ * texts, the feedback box last.
+ */
 @Composable
 private fun AboutDialog(close: () -> Unit) = AlertDialog(
     onDismissRequest = close,
@@ -285,10 +290,21 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
         ScrollColumn(Modifier.heightIn(max = 520.dp)) {
             Text(ABOUT, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            FeedbackBox("Interesting rotation systems, ideas or general feedback?")
+            val uri = LocalUriHandler.current
+            Text(
+                buildAnnotatedString {
+                    append("The code is open source (MIT): ")
+                    // Clickable, not Url: opening a link must never crash the desktop app (openUriSafely)
+                    val link = LinkAnnotation.Clickable(
+                        "code", TextLinkStyles(SpanStyle(color = LINK_COLOR, textDecoration = TextDecoration.Underline)),
+                    ) { openUriSafely(uri, CODE_URL) }
+                    withLink(link) { append("github.com/manfredscheucher/RotSysView") }
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
             Spacer(Modifier.height(8.dp))
-            LinkText("RotSysView on the web", "https://scheucher.dev/RotSysView/", MaterialTheme.typography.bodyMedium)
-            LinkText("RotSysView on GitHub", "https://github.com/manfredscheucher/RotSysView", MaterialTheme.typography.bodyMedium)
+            Text("Related links", style = MaterialTheme.typography.titleSmall)
+            for ((title, url) in RELATED_LINKS) LinkText(title, url, MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
             Text("Literature", style = MaterialTheme.typography.titleSmall)
             for (paper in PAPERS) Text(paper, Modifier.padding(vertical = 2.dp), style = MaterialTheme.typography.bodySmall)
@@ -314,6 +330,8 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
                     Text(notice.text, style = MaterialTheme.typography.bodySmall)
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            FeedbackBox("Interesting rotation systems, ideas or general feedback?")
         }
     },
 )
@@ -366,9 +384,17 @@ private const val GITHUB_PRIVACY_URL = "https://docs.github.com/en/site-policy/p
 private const val WEB_TERMS_BEFORE = "There is no guarantee of correctness or availability. I'll do my best to keep this site " +
     "running and to fix problems. If you experience problems or have general feedback or ideas, "
 
-private const val ABOUT = "RotSysView shows rotation systems of complete graphs K_n (simple drawings), draws them as " +
-    "pyrslib's draw2.sage and rotsys-sat's rotsys_draw.sage do (planarization, iterated Tutte embedding, B-splines) " +
-    "and lets you change them by flips."
+private const val ABOUT = "RotSysView is a Kotlin viewer for rotation systems of complete graphs K_n, that is, simple " +
+    "drawings: it draws them as pyrslib's draw2.sage and rotsys-sat's rotsys_draw.sage do and lets you change them by flips."
+
+private const val CODE_URL = "https://github.com/manfredscheucher/RotSysView"
+
+/** Related projects and websites (the app's own code is the open source line above). */
+private val RELATED_LINKS = listOf(
+    "RotSysView on the web" to "https://scheucher.dev/RotSysView/",
+    "rotsys-sat on GitHub" to "https://github.com/manfredscheucher/rotsys-sat",
+    "Number of simple drawings of K_n, OEIS A276110" to "https://oeis.org/A276110",
+)
 
 private val PAPERS = listOf(
     "H. Bergold, M. Scheucher: Investigating Simple Drawings of K_n using SAT (2025).",
@@ -382,9 +408,7 @@ private val PAPER_LINKS = listOf(
     "Bergold, Scheucher at arXiv" to "https://arxiv.org/abs/2504.02650",
     "Bergold et al., convex drawings, at arXiv" to "https://arxiv.org/abs/2403.12898",
     "Bergold et al., plane Hamiltonian substructures, at arXiv" to "https://arxiv.org/abs/2305.09432",
-    "rotsys-sat on GitHub" to "https://github.com/manfredscheucher/rotsys-sat",
     "Aichholzer et al., empty triangles, at Springer" to "https://link.springer.com/article/10.1007/s00373-015-1550-5",
-    "Number of simple drawings of K_n, OEIS A276110" to "https://oeis.org/A276110",
 )
 
 /** "Commit: sha", "Committed: <date>", "Built: <date>" (GeneratedBuildInfo, written at build time); unknown parts are left out. */

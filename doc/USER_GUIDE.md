@@ -263,7 +263,9 @@ Help → Visualization explains the planarization, the Tutte iteration and the o
 ## Help
 
 The Help menu has short pages (General, Visualization, Widgets, Formats, Keyboard shortcuts) and About
-RotSysView... (links to the web app and GitHub, literature with links, version information and license texts, both collapsed).
+RotSysView..., laid out as in Manfred's other apps: what RotSysView is, the open source code on GitHub,
+related links, literature, then the collapsed Terms & privacy (web), version information and license
+texts, and the feedback box last.
 
 ## Keyboard and mouse
 

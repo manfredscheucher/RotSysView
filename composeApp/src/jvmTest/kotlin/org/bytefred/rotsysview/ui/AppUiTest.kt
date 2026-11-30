@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
@@ -24,6 +25,7 @@ import org.bytefred.rotsysview.core.flipped
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -156,6 +158,22 @@ class AppUiTest {
         onNodeWithText("OK").performClick()
         waitUntil(timeoutMillis = 10_000) { s.currentDrawing != null }
         assertNotNull(s.currentDrawing)
+    }
+
+    @Test
+    fun aboutLayoutAsInAllApps() = runComposeUiTest {
+        setContent { App(state(), initialDialog = DialogKind.ABOUT) }
+        // top to bottom: description, open source line, related links, literature, buttons, feedback box last
+        val texts = listOf(
+            "RotSysView is a Kotlin viewer", "The code is open source (MIT): ", "Related links", "Literature",
+            "Version information", "License texts", "Interesting rotation systems",
+        )
+        fun top(text: String) = onNodeWithText(text, substring = true).getUnclippedBoundsInRoot().top
+        onNodeWithText("open source (MIT): github.com/manfredscheucher/RotSysView", substring = true).assertIsDisplayed()
+        for (i in 0 until texts.size - 1) {
+            onNodeWithText(texts[i + 1], substring = true).performScrollTo()
+            assertTrue(top(texts[i]) < top(texts[i + 1]), "${texts[i]} above ${texts[i + 1]}")
+        }
     }
 
     @Test
