@@ -1,9 +1,10 @@
 {
   "name": "n13-hconvex-all-edges-crossed",
   "n": 13,
-  "group": "Every edge crossed",
-  "label": "n13-hconvex-all-edges-crossed",
+  "group": "h-convex, every edge crossed",
+  "label": "n = 13",
   "description": "Such drawings exist for n = 11..21 (Section 5.3).",
+  "properties": ["convex", "h-convex"],
   "links": [
     {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],

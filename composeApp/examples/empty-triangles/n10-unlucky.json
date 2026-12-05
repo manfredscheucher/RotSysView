@@ -2,8 +2,9 @@
   "name": "n10-unlucky",
   "n": 10,
   "group": "Empty triangles",
-  "label": "n10-unlucky",
+  "label": "n = 10, unlucky",
   "description": "Another drawing without a lucky vertex; it contains n8-unlucky (Section 4.3).",
+  "properties": [],
   "links": [
     {"title": "Paper: Bergold, Felsner, Reddy, Scheucher: Using SAT to study plane Hamiltonian substructures in simple drawings", "url": "https://arxiv.org/abs/2305.09432"}
   ],

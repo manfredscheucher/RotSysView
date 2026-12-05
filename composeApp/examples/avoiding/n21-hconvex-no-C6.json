@@ -1,9 +1,10 @@
 {
   "name": "n21-hconvex-no-C6",
   "n": 21,
-  "group": "Avoiding C_k and T_k",
-  "label": "n21-hconvex-no-C6",
+  "group": "Without C_k or T_k",
+  "label": "n = 21, no C_6",
   "description": "h-convex without C_6: N_hcv(C6) > 21 (Section 5.5).",
+  "properties": ["convex", "h-convex"],
   "links": [
     {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],

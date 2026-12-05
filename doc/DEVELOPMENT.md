@@ -40,39 +40,42 @@ in). Locally their `origin` points to `~/github/cadical-kotlin` and `~/github/ks
 ## Example data
 
 As ArrView and PoCoView: `composeApp/examples/` holds one JSON file per set, `index.json` lists them
-as a two-level tree (supergroups, groups) in display order, the Gradle task `generateExamples` embeds
-all of them into `GeneratedExamples.kt`, and `core/Examples.kt` parses them at first use (members
-are decoded when shown). `ExamplesTest` fails if a file is not in the index or the other way round.
+in groups in display order, the Gradle task `generateExamples` embeds all of them into
+`GeneratedExamples.kt`, and `core/Examples.kt` parses them at first use (members are decoded when
+shown). `ExamplesTest` fails if a file is not in the index or the other way round.
 
-`index.json` (PoCoView's schema): `{"supergroups": [{"id", "title", "description"?, "links"?,
-"groups": [{"id", "title", "description"?, "links"?, "files": [...]}]}]}`. Group ids are unique
-among all groups. The dialog's tree keys are `SG/<supergroup id>` and `G/<supergroup id>/<group id>`;
-the generated families (`ExampleFamily`, C_n and T_n for any n) are the first group of
-`sat-framework`, key `G/sat-framework/families`. The sources are on the sets (Manfred): supergroups
-and groups have no links, every set file has its own (`ExamplesTest` checks both), shown below the
-set's description and parameters.
+`index.json`: `{"groups": [{"id", "title", "info"?, "files": [...]}]}`. Since 2026-12-05 the groups
+are named by the property their examples show or obstruct, never by the source (RotSysView has no
+supergroups any more, unlike PoCoView's schema); `"info"` is the one or two sentences behind the "i"
+of the group header. Tree keys: `G/<group id>`, the generated families (`ExampleFamily`, C_n and T_n
+for any n, first in the dialog) `Families`. Groups have no links; the papers are on the sets.
 
 A file is the metadata, then the data, RotSysView's saved JSON format (Open reads it too):
 
 ```json
 {
-  "name": "n5-all",
-  "n": 5,
-  "group": "All drawings of small K_n",
-  "label": "n5-all",
-  "description": "All 5 drawings of K_5.",
-  "source": "rotsys-sat rotsys.py 5 -a -lex",
+  "name": "n6-not-hconvex",
+  "n": 6,
+  "group": "Obstruction to h-convexity",
+  "label": "Pi6oh",
+  "description": "Convex, not h-convex.",
+  "properties": ["convex"],
+  "links": [{"title": "Paper: Bergold, Scheucher: ...", "url": "https://arxiv.org/abs/2504.02650"}],
+  "source": "rotsys-sat rotsys.py",
   "rotation_systems": [
-    [[1,2,3,4],[0,2,3,4],[0,1,3,4],[0,1,2,4],[0,1,2,3]],
-    ...
+    [[1,2,3,4,5],...]
   ]
 }
 ```
 
-`"links"` is a list of `{"title", "url"}`: papers, OEIS and data that contain the set, several where
-several sources have it. A side remark goes into the title, e.g. "Data: Balogh, Lidický, Salazar,
-with mirror images counted separately". The files were converted from the former catalogue in code by
-`scripts/probe/ConvertExamplesProbe.kt` (one-off).
+`"properties"` (only in a file of one rotation system): its `ExampleProperty` labels (convex,
+h-convex, generalized twisted, crossing-maximal), shown as tags and used by the dialog's filter
+without computing; `ExamplesTest.storedPropertiesAreRight` checks them against the computed ones.
+A list under a filter keeps its matching members on Load (`ExampleSet.membersWith`). `"links"`:
+papers only (`{"title": "Paper: ...", "url"}`), shown as "Found in: ..." behind the "i";
+databases and websites are in Help > Further reading. The files were converted by
+`scripts/probe/ConvertExamplesProbe.kt`, then edited by `scripts/probe/trim_example_texts.py` and
+`scripts/probe/regroup_examples.py` (one-offs).
 
 Provenance:
 
@@ -85,7 +88,9 @@ Provenance:
 ## Web check
 
 As ArrView: build, serve `composeApp/build/dist/js/productionExecutable` on 8612, headless Chrome
-with `--remote-debugging-port`, then `python3 scripts/probe/web_cdp.py 9333 <out> steps.json`.
+with `--remote-debugging-port`, then `python3 scripts/probe/web_cdp.py 9333 <out> steps.json`; for touch (`touchhold`, `touchdrag`)
+`scripts/probe/web_touch.py` (PoCoView's). Chrome needs `--use-angle=swiftshader
+--enable-unsafe-swiftshader` for WebGL when headless.
 
 ## Deploy to GitHub Pages
 

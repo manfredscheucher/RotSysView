@@ -23,20 +23,50 @@ class ExamplesTest {
     }
 
     @Test
-    fun supergroups() {
-        val db = Examples.supergroup("database")
-        val sat = Examples.supergroup("sat-framework")
-        assertEquals(listOf(db, sat), Examples.supergroups)
-        assertEquals(listOf("Database", "SAT framework examples"), Examples.supergroups.map { it.title })
-        assertEquals(listOf(Examples.group("all")), Examples.groupsIn(db))
+    fun groupsByProperty() {
+        // by property, never by source (Manfred, 2026-12-05); the most basic first
         assertEquals(
-            listOf("convexity", "all-edges-crossed", "crossing-families", "avoiding", "empty-triangles", "plane-hc"),
-            Examples.groupsIn(sat).map { it.id },
+            listOf(
+                "All drawings of small K_n", "Obstructions to convexity", "Obstruction to h-convexity", "h-convex, every edge crossed",
+                "h-convex, no 4-crossing family", "Without C_k or T_k", "Empty triangles", "Plane Hamiltonian cycles",
+            ),
+            Examples.groups.map { it.title },
         )
+        for (g in Examples.groups) assertTrue(!g.info.isNullOrEmpty(), g.id)
         assertEquals((4..7).map { "n$it-all" }, Examples.inGroup(Examples.group("all")).map { it.name })
         assertEquals(listOf(2, 5, 102, 11556), Examples.inGroup(Examples.group("all")).map { it.size })
+        assertEquals(listOf("n5-not-convex-2", "n5-not-convex-1"), Examples.inGroup(Examples.group("convex-obstructions")).map { it.name })
         // the sets link papers only; databases and websites are in Help > Further reading
         for (set in Examples.sets) for (l in set.links) assertTrue(l.title.startsWith("Paper: "), "${set.name}: ${l.title}")
+    }
+
+    /** The stored properties are the computed ones, so the dialog can show and filter without computing. */
+    @Test
+    fun storedPropertiesAreRight() {
+        for (set in Examples.sets) {
+            if (set.size > 1) {
+                assertNull(set.properties, set.name)
+                continue
+            }
+            assertEquals(ExampleProperty.of(set.rotationSystem(0)), set.properties, set.name)
+        }
+        // the tags hold for every n (C_4 is also generalized twisted), exactly so from n = 5 on
+        for (f in ExampleFamily.entries) for (n in 4..9) {
+            val computed = ExampleProperty.of(f.generate(n))
+            assertTrue(computed.containsAll(f.properties), "${f.id} n=$n")
+            if (n >= 5) assertEquals(f.properties, computed, "${f.id} n=$n")
+        }
+        // the obstructions are what their group says
+        for (name in listOf("n5-not-convex-1", "n5-not-convex-2")) assertTrue(ExampleProperty.CONVEX !in Examples.byName(name)!!.properties!!)
+        assertEquals(setOf(ExampleProperty.CONVEX), Examples.byName("n6-not-hconvex")!!.properties)
+    }
+
+    @Test
+    fun membersWithAProperty() {
+        val n5 = Examples.byName("n5-all")!!
+        val convex = n5.membersWith(setOf(ExampleProperty.CONVEX))
+        assertEquals((0 until 5).filter { n5.rotationSystem(it).isConvex }, convex)
+        assertTrue(convex.isNotEmpty() && convex.size < 5)
     }
 
     @Test

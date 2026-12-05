@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.bytefred.rotsysview.core.DrawStyle
+import org.bytefred.rotsysview.core.ExampleProperty
+import org.bytefred.rotsysview.core.ExampleSet
 import org.bytefred.rotsysview.core.Examples
 import org.bytefred.rotsysview.core.FileFormat
 import org.bytefred.rotsysview.core.Flip
@@ -521,6 +523,8 @@ class AppState(
         val prev = undoStack.removeLastOrNull() ?: return
         redoStack.addLast(snapshot())
         updateUndoFlags()
+        // the sets notice may be about the load being undone: it goes with any undo
+        notice = null
         restore(prev)
         status = null
     }
@@ -529,6 +533,7 @@ class AppState(
         val next = redoStack.removeLastOrNull() ?: return
         undoStack.addLast(snapshot())
         updateUndoFlags()
+        notice = null
         restore(next)
         status = null
     }
@@ -559,6 +564,29 @@ class AppState(
         drafts.clear()
         status = null
         requestFit()
+    }
+
+    /**
+     * Loads the members of the list [set] that have all of [filter] (an Examples list under a filter),
+     * decided in the background with a status note: n7-all takes seconds, the GUI stays responsive
+     * (on the web, the single thread is given back every few members).
+     */
+    fun loadMatching(set: ExampleSet, filter: Set<ExampleProperty>, filterText: String) {
+        showNote("Choosing the $filterText ones of ${set.name}...")
+        scope.launch {
+            val members = withContext(layoutContext) {
+                (0 until set.size).filter { i ->
+                    if (i % FILTER_YIELD_EVERY == 0) yield()
+                    set.memberHas(i, filter)
+                }
+            }
+            if (members.isEmpty()) {
+                showNote(null)
+                error = "No rotation system of ${set.name} is $filterText."
+                return@launch
+            }
+            loadSet("${set.name} ($filterText)", RsSet(members.size) { set.rotationSystem(members[it]) })
+        }
     }
 
     fun showSet(index: Int) {
@@ -717,6 +745,7 @@ class AppState(
         val LINE_WIDTH_RANGE = 0.5f..8f
         const val DEFAULT_MAX_WIDGETS = 2
         private const val CACHE_SIZE = 32
+        private const val FILTER_YIELD_EVERY = 64
 
         /** Routing gives up after this long (it backtracks; a few large examples take too long). */
         private const val ROUTING_BUDGET_MS = 15_000L

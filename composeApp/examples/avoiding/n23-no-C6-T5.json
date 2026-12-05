@@ -1,9 +1,10 @@
 {
   "name": "n23-no-C6-T5",
   "n": 23,
-  "group": "Avoiding C_k and T_k",
-  "label": "n23-no-C6-T5",
+  "group": "Without C_k or T_k",
+  "label": "n = 23, no C_6, no T_5",
   "description": "Neither C_6 nor T_5: N_s(C6, T5) > 23 (Section 5.5).",
+  "properties": [],
   "links": [
     {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],

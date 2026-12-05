@@ -2,8 +2,9 @@
   "name": "n8-unlucky",
   "n": 8,
   "group": "Empty triangles",
-  "label": "n8-unlucky",
+  "label": "n = 8, unlucky",
   "description": "The only drawing on at most 9 vertices without a lucky vertex (Section 4.3); 2n−4 = 12 empty triangles.",
+  "properties": [],
   "links": [
     {"title": "Paper: Bergold, Felsner, Reddy, Scheucher: Using SAT to study plane Hamiltonian substructures in simple drawings", "url": "https://arxiv.org/abs/2305.09432"},
     {"title": "Paper: Aichholzer, Hackl, Pilz, Ramos, Sacristán, Vogtenhuber: Empty triangles in good drawings of the complete graph", "url": "https://link.springer.com/article/10.1007/s00373-015-1550-5"}

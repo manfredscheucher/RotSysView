@@ -1,9 +1,10 @@
 {
   "name": "n16-no-C5-T6",
   "n": 16,
-  "group": "Avoiding C_k and T_k",
-  "label": "n16-no-C5-T6",
+  "group": "Without C_k or T_k",
+  "label": "n = 16, no C_5, no T_6",
   "description": "Neither C_5 nor T_6: N_s(C5, T6) > 16 (Section 5.5).",
+  "properties": [],
   "links": [
     {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],

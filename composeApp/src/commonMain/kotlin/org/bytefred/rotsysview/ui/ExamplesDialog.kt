@@ -4,7 +4,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -36,19 +40,22 @@ import androidx.compose.ui.unit.dp
 import org.bytefred.rotsysview.core.ExampleFamily
 import org.bytefred.rotsysview.core.ExampleGroup
 import org.bytefred.rotsysview.core.ExampleSet
-import org.bytefred.rotsysview.core.ExampleSupergroup
+import org.bytefred.rotsysview.core.ExampleProperty
 import org.bytefred.rotsysview.core.Examples
 
 /**
- * What the Examples dialog remembers between openings ([AppState.examples]): the expanded supergroups
- * and groups (everything starts collapsed), the selected set, the chosen member per set and the scroll
- * position. Reopening shows the tree exactly as it was left.
+ * What the Examples dialog remembers between openings ([AppState.examples]): the expanded groups
+ * (everything starts collapsed), the property filter, the selected set, the chosen member per set
+ * and the scroll position. Reopening shows the tree exactly as it was left.
  */
 class ExamplesState {
     val expanded = mutableStateListOf<String>()
     /** The selected set, or null (then maybe [family] is selected). */
     var selected by mutableStateOf<ExampleSet?>(null)
     var family by mutableStateOf<ExampleFamily?>(null)
+
+    /** Show only examples with all of these properties (a list keeps its matching members on Load). */
+    val filter = mutableStateListOf<ExampleProperty>()
 
     /** The chosen n per family. */
     val familyN = mutableStateMapOf<ExampleFamily, Int>()
@@ -61,35 +68,43 @@ class ExamplesState {
 
     fun indexOf(set: ExampleSet): Int = index[set.name] ?: 0
 
+    /** Shown under the [filter]: a list always (its members differ), else if it has the properties. */
+    fun shows(set: ExampleSet): Boolean = set.properties?.containsAll(filter) ?: true
+
+    fun shows(f: ExampleFamily): Boolean = f.properties.containsAll(filter)
+
+    /** Adds or removes [p] from the filter; a selection it hides is cleared. */
+    fun toggleFilter(p: ExampleProperty) {
+        if (p in filter) filter.remove(p) else filter.add(p)
+        if (selected?.let(::shows) == false) selected = null
+        if (family?.let(::shows) == false) family = null
+    }
+
     /** Expands or collapses the node [key]; collapsing a node that holds the selection clears it (as ArrView, PoCoView). */
     fun toggle(key: String) {
         if (key !in expanded) expanded.add(key)
         else {
             expanded.remove(key)
-            if (selected?.let { key in treeKeys(it) } == true) selected = null
+            if (selected?.let { key == treeKey(it.group) } == true) selected = null
             if (key == FAMILIES_KEY) family = null
         }
     }
 }
 
-/** The keys of the tree nodes that hold [set]: collapsing one of them hides it. */
-private fun treeKeys(set: ExampleSet): List<String> = listOf(treeKey(set.group.supergroup), treeKey(set.group))
-
-/** The tree keys, as ArrView's and PoCoView's: "SG/<supergroup>", "G/<supergroup>/<group>", [FAMILIES_KEY]. */
-internal fun treeKey(sg: ExampleSupergroup): String = "SG/${sg.id}"
-
-internal fun treeKey(group: ExampleGroup): String = "G/${group.supergroup.id}/${group.id}"
+/** The tree keys, as ArrView's and PoCoView's: "G/<group>" and [FAMILIES_KEY]. */
+internal fun treeKey(group: ExampleGroup): String = "G/${group.id}"
 
 /** The tree key of the families. */
 internal const val FAMILIES_KEY = "Families"
 
 /**
- * The bundled examples ([Examples]) as a tree, by name only: the generated families first, then the
- * supergroups with their groups and sets. No pointless nesting: a supergroup with one group shows
- * that group in its place, a group with one set shows that set. The selected entry shows its
- * parameters, its description and sources behind an [InfoRow]; choosing it or its n / member computes nothing, only Load
- * generates or decodes it and replaces the rotation system (after "Save changes?", [AppState.leave]).
- * The feedback box is last.
+ * The bundled examples ([Examples]) by property: a filter row (show only examples with the chosen
+ * properties), the generated families first, then the groups, each named by the property its examples
+ * show or obstruct (never by a paper). Every entry shows its properties as small tags. The selected
+ * entry shows its parameters, its description and sources behind an [InfoRow]. Choosing an entry, its
+ * n / member or a filter computes nothing (the properties of the files are stored); only Load
+ * generates or decodes and replaces the rotation system (after "Save changes?", [AppState.leave]). A
+ * list loaded under a filter keeps its matching members (decided on Load). The feedback box is last.
  */
 @Composable
 fun ExamplesDialog(state: AppState, close: () -> Unit) {
@@ -104,32 +119,13 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
             return
         }
         val set = ex.selected ?: return
-        val i = ex.indexOf(set)
-        // the whole set, shown at member i (< > steps through it)
-        state.leave { state.loadSet(set.name, RsSet(set.size, set::rotationSystem), i); close() }
-    }
-    @Composable
-    fun setLeaf(set: ExampleSet, depth: Int) {
-        TreeLeaf(leafLabel(set), depth, ex.selected == set) {
-            // the same leaf again keeps its (maybe invalid) number field
-            if (ex.selected != set) indexError = false
-            ex.selected = set
-            ex.family = null
+        val filter = ex.filter.toSet()
+        if (set.size == 1 || filter.isEmpty()) {
+            // the whole set, shown at member i (< > steps through it)
+            state.leave { state.loadSet(set.name, RsSet(set.size, set::rotationSystem), ex.indexOf(set)); close() }
+            return
         }
-        if (ex.selected == set) key(set.name) {
-            ExampleDetails(state, set, ex.indexOf(set), depth) { i ->
-                if (i != null) ex.index[set.name] = i
-                indexError = i == null
-            }
-        }
-    }
-    @Composable
-    fun group(group: ExampleGroup, depth: Int) {
-        val sets = Examples.inGroup(group)
-        sets.singleOrNull()?.let { setLeaf(it, depth); return }
-        TreeHeader(group.title, depth, treeKey(group) in open, top = depth == 0) { ex.toggle(treeKey(group)) }
-        HorizontalDivider(Modifier.padding(start = INDENT * depth))
-        if (treeKey(group) in open) for (set in sets) setLeaf(set, depth + 1)
+        state.leave { state.loadMatching(set, filter, filterText(filter)); close() }
     }
     BigDialog(
         "Examples",
@@ -139,11 +135,16 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
             TextButton(onClick = ::load, enabled = (ex.selected != null || ex.family != null) && !indexError) { Text("Load") }
         },
     ) {
+        // a typed member number is hidden (and moot) under a filter
+        FilterRow(ex) { indexError = false }
         ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
-            TreeHeader(FAMILIES_KEY, 0, FAMILIES_KEY in open, top = true) { ex.toggle(FAMILIES_KEY) }
-            HorizontalDivider()
-            if (FAMILIES_KEY in open) for (f in ExampleFamily.entries) {
-                TreeLeaf(f.title, 1, ex.family == f) {
+            val families = ExampleFamily.entries.filter(ex::shows)
+            if (families.isNotEmpty()) {
+                TreeHeader(FAMILIES_KEY, 0, FAMILIES_KEY in open) { ex.toggle(FAMILIES_KEY) }
+                HorizontalDivider()
+            }
+            if (FAMILIES_KEY in open) for (f in families) {
+                TreeLeaf(f.title, f.properties, 1, ex.family == f) {
                     if (ex.family != f) indexError = false
                     ex.family = f
                     ex.selected = null
@@ -153,12 +154,25 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                     indexError = n == null
                 }
             }
-            for (sg in Examples.supergroups) {
-                val groups = Examples.groupsIn(sg)
-                groups.singleOrNull()?.let { group(it, 0); continue }
-                TreeHeader(sg.title, 0, treeKey(sg) in open, top = true) { ex.toggle(treeKey(sg)) }
+            for (group in Examples.groups) {
+                val sets = Examples.inGroup(group).filter(ex::shows)
+                if (sets.isEmpty()) continue
+                TreeHeader(group.title, 0, treeKey(group) in open, group.info, group.id) { ex.toggle(treeKey(group)) }
                 HorizontalDivider()
-                if (treeKey(sg) in open) for (g in groups) group(g, 1)
+                if (treeKey(group) in open) for (set in sets) {
+                    TreeLeaf(leafLabel(set, ex.filter.isNotEmpty()), set.properties.orEmpty(), 1, ex.selected == set) {
+                        // the same leaf again keeps its (maybe invalid) number field
+                        if (ex.selected != set) indexError = false
+                        ex.selected = set
+                        ex.family = null
+                    }
+                    if (ex.selected == set) key(set.name) {
+                        ExampleDetails(state, set, ex.indexOf(set), ex.filter.toSet()) { i ->
+                            if (i != null) ex.index[set.name] = i
+                            indexError = i == null
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(12.dp))
             FeedbackBox("Know a rotation system that belongs here, or have general feedback?")
@@ -166,8 +180,34 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
     }
 }
 
-/** The text of a leaf: the label and, for a list, how many rotation systems it has. */
-internal fun leafLabel(set: ExampleSet): String = if (set.size == 1) set.label else "${set.label} (${set.size})"
+/** "convex and h-convex": the chosen properties as words. */
+private fun filterText(filter: Set<ExampleProperty>): String = filter.joinToString(" and ") { it.label }
+
+/** "Show only:" and a chip per property; several chosen: all of them. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FilterRow(ex: ExamplesState, onChange: () -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Show only:", style = MaterialTheme.typography.bodyMedium)
+        for (p in ExampleProperty.entries) FilterChip(
+            selected = p in ex.filter,
+            onClick = { ex.toggleFilter(p); onChange() },
+            label = { Text(p.label) },
+            modifier = Modifier.testTag("filter-${p.name}"),
+        )
+    }
+}
+
+/** The text of a leaf: the label and, for a list, how many rotation systems it has ([filtered]: decided on Load). */
+internal fun leafLabel(set: ExampleSet, filtered: Boolean = false): String = when {
+    set.size == 1 -> set.label
+    filtered -> "${set.label}, the matching ones"
+    else -> "${set.label}, ${set.size} rotation systems"
+}
 
 /** The details of the selected family: its n (typed or with − and +) and an [InfoRow] (description, paper). [onN] gets null while n is invalid. */
 @Composable
@@ -194,28 +234,33 @@ private fun FamilyDetails(state: AppState, f: ExampleFamily, n: Int, onN: (Int?)
 /** The n a family starts with. */
 private const val DEFAULT_FAMILY_N = 6
 
-
 /** Indentation per tree level. */
 private val INDENT = 16.dp
 
 /**
- * A clickable, expand/collapse node at [depth] with a drawn arrow (no glyph: the web font lacks them).
- * A supergroup ([top]) has the larger title font.
+ * A clickable, expand/collapse node at [depth] with a drawn arrow (no glyph: the web font lacks them)
+ * and, if there is [info], an "i" that unfolds it (test tag `info-group-[tag]`).
  */
 @Composable
-private fun TreeHeader(label: String, depth: Int, open: Boolean, top: Boolean = false, onToggle: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable { onToggle() }.padding(start = INDENT * depth).padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TreeArrow(open)
-        Text(
-            label,
-            style = if (top) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 8.dp),
-        )
+private fun TreeHeader(label: String, depth: Int, open: Boolean, info: String? = null, tag: String = "", onToggle: () -> Unit) {
+    val header = @Composable {
+        Row(
+            // without an "i", the whole width toggles
+            (if (info == null) Modifier.fillMaxWidth() else Modifier).clickable { onToggle() }
+                .padding(start = INDENT * depth).padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TreeArrow(open)
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
     }
+    if (info == null) header()
+    else Box(Modifier.fillMaxWidth().padding(end = 8.dp)) { InfoRow("group-$tag", info) { header() } }
 }
 
 /** A triangle pointing right (collapsed) or down (expanded). */
@@ -241,9 +286,9 @@ private fun TreeArrow(open: Boolean) {
     }
 }
 
-/** An example leaf: a radio button; a click selects it. */
+/** An example leaf: a radio button, its name and its [properties] as small tags; a click selects it. */
 @Composable
-private fun TreeLeaf(name: String, depth: Int, selected: Boolean, onSelect: () -> Unit) {
+private fun TreeLeaf(name: String, properties: Set<ExampleProperty>, depth: Int, selected: Boolean, onSelect: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
@@ -252,33 +297,41 @@ private fun TreeLeaf(name: String, depth: Int, selected: Boolean, onSelect: () -
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp))
+        if (properties.isNotEmpty()) Text(
+            ExampleProperty.entries.filter { it in properties }.joinToString(" · ") { it.label },
+            Modifier.padding(start = 12.dp).testTag("tags-$name"),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 /**
- * The info of the selected set: n and the number of rotation systems with an [InfoRow] (its
- * description, papers and where its data is from), for a list the member number, typed or with − and
- * +. [onIndex] gets the 0-based member, or null while the typed number is invalid.
+ * The info of the selected set: its description with an [InfoRow] (its papers and where its data
+ * is from), for a list the member number, typed or with − and + (under a [filter] instead the note
+ * that Load keeps the matching members). [onIndex] gets the 0-based member, or null while the typed
+ * number is invalid.
  */
 @Composable
-private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, depth: Int, onIndex: (Int?) -> Unit) {
+private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, filter: Set<ExampleProperty>, onIndex: (Int?) -> Unit) {
     Column(
-        Modifier.padding(start = INDENT * depth + 48.dp, bottom = 8.dp).testTag("example-info"),
+        Modifier.padding(start = INDENT + 48.dp, bottom = 8.dp).testTag("example-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        // what it shows and where it is from: expert information behind the i
+        // what it shows first, where it is from behind the i
         InfoRow("example", {
             Text(
-                "n = ${set.n}, " + if (set.size == 1) "1 rotation system" else "${set.size} rotation systems",
+                set.description.ifEmpty { if (set.size == 1) "1 rotation system" else "${set.size} rotation systems" },
                 style = MaterialTheme.typography.bodySmall,
             )
         }) {
-            if (set.description.isNotEmpty()) Text(set.description, style = MaterialTheme.typography.bodySmall)
             for (l in set.links.distinctBy { it.url }) LinkText("Found in: " + l.title.removePrefix("Paper: "), l.url, MaterialTheme.typography.bodySmall)
             Text(set.source?.let { "Data: $it" } ?: "Computed", style = MaterialTheme.typography.bodySmall)
         }
-        if (set.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // under a filter, Load keeps the matching members (which they are is decided then)
+        if (set.size > 1 && filter.isNotEmpty()) Text("Load keeps the ${filterText(filter)} ones.", style = MaterialTheme.typography.bodySmall)
+        else if (set.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CompactNumberField(
                 state, (index + 1).toString(), { it.toIntOrNull()?.takeIf { i -> i in 1..set.size } },
                 "1 to ${set.size}", set.size.toString().length, "example-index",

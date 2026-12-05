@@ -2,8 +2,9 @@
   "name": "n8-HC-not-extendable-2n-3",
   "n": 8,
   "group": "Plane Hamiltonian cycles",
-  "label": "n8-HC-not-extendable-2n-3",
+  "label": "n = 8, cycle not extendable",
   "description": "A plane Hamiltonian cycle that extends by only 4 edges, not to a plane subdrawing on 2n−3 edges (Section 4.1, Figure 8).",
+  "properties": [],
   "links": [
     {"title": "Paper: Bergold, Felsner, Reddy, Scheucher: Using SAT to study plane Hamiltonian substructures in simple drawings", "url": "https://arxiv.org/abs/2305.09432"}
   ],

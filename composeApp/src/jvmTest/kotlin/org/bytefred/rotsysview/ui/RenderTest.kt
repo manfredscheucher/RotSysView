@@ -103,7 +103,7 @@ class RenderTest {
         }
         // the examples tree with every node open (doc/img/examples.png)
         val s = state()
-        for (key in listOf(FAMILIES_KEY, treeKey(Examples.group("all")), treeKey(Examples.supergroup("sat-framework")))) s.examples.toggle(key)
+        for (key in listOf(FAMILIES_KEY, treeKey(Examples.group("all")), treeKey(Examples.group("convex-obstructions")))) s.examples.toggle(key)
         render(s, "dialog-examples-tree.png", dialog = DialogKind.EXAMPLES)
         // a selected set
         s.examples.selected = Examples.byName("n6-all")

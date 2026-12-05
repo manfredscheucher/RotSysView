@@ -4,19 +4,35 @@ package org.bytefred.rotsysview.core
 data class ExampleLink(val title: String, val url: String)
 
 /**
- * A top-level node of the examples tree (`composeApp/examples/index.json`, `"supergroups"`), e.g.
- * Database or SAT framework examples. [id] is unique among the supergroups.
+ * A property an example can have, shown as a small tag and offered as a filter in the Examples
+ * dialog (only positive properties: an obstruction is in its group, not tagged "not convex").
  */
-class ExampleSupergroup(val id: String, val title: String) {
-    override fun toString() = id
+enum class ExampleProperty(val label: String, val holds: (RotationSystem) -> Boolean) {
+    CONVEX("convex", { it.isConvex }),
+    H_CONVEX("h-convex", { it.isHConvex }),
+    GENERALIZED_TWISTED("generalized twisted", { it.isGeneralizedTwisted }),
+    CROSSING_MAXIMAL("crossing-maximal", { crossingMaximal(it.n, it.crossings().size) }),
+    ;
+
+    companion object {
+        fun byLabel(label: String): ExampleProperty? = entries.firstOrNull { it.label == label }
+
+        /** The properties [rs] has (none if it is not drawable). */
+        fun of(rs: RotationSystem): Set<ExampleProperty> = if (!rs.isDrawable) emptySet() else entries.filter { it.holds(rs) }.toSet()
+    }
 }
 
 /**
- * A group of bundled examples inside its [supergroup] (in display order, as in the index). [id] is
- * unique among all groups (the loader checks it, see [Examples.group]).
+ * A group of bundled examples, named by the property its examples show or obstruct, never by their
+ * source (in display order, as in the index). [id] is unique (the loader checks it).
  */
-class ExampleGroup(val supergroup: ExampleSupergroup, val id: String, val title: String) {
-    override fun toString() = "${supergroup.id}/$id"
+class ExampleGroup(
+    val id: String,
+    val title: String,
+    /** What the property is, one or two sentences (behind the "i" of the header), or null. */
+    val info: String?,
+) {
+    override fun toString() = id
 }
 
 /**
@@ -24,12 +40,22 @@ class ExampleGroup(val supergroup: ExampleSupergroup, val id: String, val title:
  * Examples dialog, the most basic one first. Only Load generates ([generate]); choosing a family or
  * its n computes nothing.
  */
-enum class ExampleFamily(val title: String, val description: String, val minN: Int, val maxN: Int, private val build: (Int) -> RotationSystem) {
+enum class ExampleFamily(
+    val title: String,
+    val description: String,
+    val minN: Int,
+    val maxN: Int,
+    /** Its properties for every n (ExamplesTest checks them). */
+    val properties: Set<ExampleProperty>,
+    private val build: (Int) -> RotationSystem,
+) {
     PERFECT_CONVEX(
-        "Perfect convex C_n", "Vertex k sees the other vertices in increasing order.", 4, 20, RotationSystem::perfectConvex,
+        "Perfect convex C_n", "Vertex k sees the other vertices in increasing order.", 4, 20,
+        setOf(ExampleProperty.CONVEX, ExampleProperty.H_CONVEX, ExampleProperty.CROSSING_MAXIMAL), RotationSystem::perfectConvex,
     ),
     PERFECT_TWISTED(
-        "Perfect twisted T_n", "Vertex k sees 0..k-1 increasing, then n-1..k+1 decreasing.", 4, 18, RotationSystem::perfectTwisted,
+        "Perfect twisted T_n", "Vertex k sees 0..k-1 increasing, then n-1..k+1 decreasing.", 4, 18,
+        setOf(ExampleProperty.GENERALIZED_TWISTED, ExampleProperty.CROSSING_MAXIMAL), RotationSystem::perfectTwisted,
     ),
     ;
 
@@ -61,12 +87,17 @@ class ExampleSet internal constructor(
     val name: String,
     val group: ExampleGroup,
     val n: Int,
-    /** Short, understandable without the description (the tree shows it). */
+    /** Short, understandable without the description (the tree shows it, with the [properties]). */
     val label: String,
-    /** One short sentence (may be empty: the group's says it all). */
+    /** One short sentence, shown when the set is selected (may be empty). */
     val description: String,
-    /** Its papers, shown below its description and parameters (may be empty). */
+    /** Its papers, shown behind the "i" (may be empty). */
     val links: List<ExampleLink>,
+    /**
+     * The properties of its single rotation system, stored in the file (`"properties"`, checked by
+     * ExamplesTest), so showing and filtering computes nothing; null for a list (they differ).
+     */
+    val properties: Set<ExampleProperty>?,
     /** Where the data comes from, null if typed in. */
     val source: String?,
     private val members: List<Any?>,
@@ -94,6 +125,13 @@ class ExampleSet internal constructor(
     fun memberName(index: Int): String = if (size == 1) name else "$name #${index + 1}"
 
     fun position(index: Int): String = "#${index + 1} of $size"
+
+    /** Whether member [i] has all of [properties] (decodes and tests it: only on Load). */
+    fun memberHas(i: Int, properties: Set<ExampleProperty>): Boolean =
+        rotationSystem(i).let { rs -> rs.isDrawable && properties.all { it.holds(rs) } }
+
+    /** The members with all of [properties] (about 1.7 s for the 11556 of n7-all on the JVM). */
+    fun membersWith(properties: Set<ExampleProperty>): List<Int> = (0 until size).filter { memberHas(it, properties) }
 }
 
 /** A member of an [ExampleSet]. */
@@ -104,15 +142,11 @@ data class ExampleRef(val set: ExampleSet, val index: Int) {
 }
 
 /**
- * The catalogue of bundled examples (`composeApp/examples/index.json`, ArrView's and PoCoView's
- * schema): supergroups, their groups, the sets of each group, and the generated [ExampleFamily]s.
- * Data provenance and the schema: `doc/DEVELOPMENT.md`.
+ * The catalogue of bundled examples (`composeApp/examples/index.json`: `"groups"`, each with its
+ * files) and the generated [ExampleFamily]s. Data provenance and the schema: `doc/DEVELOPMENT.md`.
  */
 object Examples {
-    /** The supergroups in display order. */
-    val supergroups: List<ExampleSupergroup>
-
-    /** All groups, supergroup after supergroup, in display order. */
+    /** The groups in display order. */
     val groups: List<ExampleGroup>
 
     /** Every listing of a file: the sets of every group, in the order of the index. */
@@ -123,51 +157,46 @@ object Examples {
 
     init {
         val index = jsonObject(parseJson(bundled(INDEX)), INDEX)
-        val supergroups = ArrayList<ExampleSupergroup>()
         val groups = ArrayList<ExampleGroup>()
         val files = ArrayList<Pair<ExampleGroup, String>>()
-        for (s in index.list("supergroups", INDEX)) {
-            val so = jsonObject(s, INDEX)
+        for (g in index.list("groups", INDEX)) {
+            val go = jsonObject(g, INDEX)
             // the sources are on the sets (Manfred), as in ArrView and PoCoView
-            require("links" !in so) { "$INDEX: supergroup '${so["id"]}' has links; they belong to its sets" }
-            val sg = ExampleSupergroup(so.string("id", INDEX), so.string("title", INDEX))
-            require(supergroups.none { it.id == sg.id }) { "$INDEX: supergroup id '${sg.id}' twice" }
-            supergroups += sg
-            for (g in so.list("groups", INDEX)) {
-                val go = jsonObject(g, INDEX)
-                require("links" !in go) { "$INDEX: group '${go["id"]}' has links; they belong to its sets" }
-                val group = ExampleGroup(sg, go.string("id", INDEX), go.string("title", INDEX))
-                groups += group
-                val paths = go.list("files", INDEX).map { it as? String ?: error("$INDEX: file names must be strings") }
-                require(paths.size == paths.toSet().size) { "$INDEX: a file twice in '$group'" }
-                for (p in paths) files += group to p
-            }
+            require("links" !in go) { "$INDEX: group '${go["id"]}' has links; they belong to its sets" }
+            val group = ExampleGroup(go.string("id", INDEX), go.string("title", INDEX), go.optString("info", INDEX))
+            require(groups.none { it.id == group.id }) { "$INDEX: group id '${group.id}' twice" }
+            groups += group
+            val paths = go.list("files", INDEX).map { it as? String ?: error("$INDEX: file names must be strings") }
+            require(paths.size == paths.toSet().size) { "$INDEX: a file twice in '$group'" }
+            for (p in paths) files += group to p
         }
-        checkGroupIds(groups)
-        // a file listed twice is parsed once; its "group" names one of the groups or supergroups listing it
+        // a file listed twice is parsed once; its "group" names one of the groups listing it
         val parsed = HashMap<String, Map<*, *>>()
         val listings = files.map { (group, path) ->
             val o = parsed.getOrPut(path) { jsonObject(parseJson(bundled(path)), path) }
-            val titles = files.filter { it.second == path }.flatMap { listOf(it.first.title, it.first.supergroup.title) }
+            val titles = files.filter { it.second == path }.map { it.first.title }
             require(o["group"] in titles) { "$path: \"group\" is none of $titles" }
             parseSet(path, o, group)
         }
-        this.supergroups = supergroups
         this.groups = groups
         this.listings = listings
         this.sets = listings.distinctBy { it.path }
     }
 
-    /** The index file: the supergroups with their groups and files. */
+    /** The index file: the groups with their files. */
     const val INDEX = "index.json"
 
     /** One listing of an example file ([o], parsed) in [group]: the metadata and the members (decoded on demand). */
     private fun parseSet(path: String, o: Map<*, *>, group: ExampleGroup): ExampleSet {
         val n = (o["n"] as? Long)?.toInt() ?: error("$path: \"n\" must be a number")
         val members = o.list("rotation_systems", path).takeIf { it.isNotEmpty() } ?: error("$path: \"rotation_systems\" is empty")
+        val properties = o["properties"]?.let { o.list("properties", path) }?.map { p ->
+            ExampleProperty.byLabel(p as? String ?: "") ?: error("$path: unknown property $p")
+        }?.toSet()
+        require((properties != null) == (members.size == 1)) { "$path: \"properties\" is required exactly in a file of one rotation system" }
         return ExampleSet(
             path, o.string("name", path), group, n, o.string("label", path), o.string("description", path),
-            links(o, path), o.optString("source", path), members,
+            links(o, path), properties, o.optString("source", path), members,
         )
     }
 
@@ -189,20 +218,8 @@ object Examples {
         ExampleLink(l.string("title", file), l.string("url", file))
     }
 
-    /** The supergroup with the given [id]. */
-    fun supergroup(id: String): ExampleSupergroup = supergroups.first { it.id == id }
-
-    /** Group ids are unique among all groups, not only within a supergroup ([group] looks a group up by its id alone). */
-    internal fun checkGroupIds(groups: List<ExampleGroup>) {
-        val twice = groups.groupBy { it.id }.values.firstOrNull { it.size > 1 } ?: return
-        error("$INDEX: group id '${twice[0].id}' twice (in ${twice.joinToString { "'${it.supergroup.id}'" }})")
-    }
-
-    /** The group with the given [id] (group ids are unique among all groups, see [checkGroupIds]). */
+    /** The group with the given [id]. */
     fun group(id: String): ExampleGroup = groups.single { it.id == id }
-
-    /** The groups of [supergroup], in display order. */
-    fun groupsIn(supergroup: ExampleSupergroup): List<ExampleGroup> = groups.filter { it.supergroup == supergroup }
 
     /** The set with the given [name] (its first listing), or null. */
     fun byName(name: String): ExampleSet? = sets.firstOrNull { it.name == name }

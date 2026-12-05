@@ -80,8 +80,8 @@ fun epsText(eps: Double): String = eps.toString().replace("E", "e").replace(".0e
 
 /** What rotation systems are (Welcome dialog and the first Help paragraph). */
 internal const val ROTSYS_INTRO = "RotSysView shows rotation systems of complete graphs K_n: the counterclockwise " +
-    "order of the edges at each vertex. A rotation system determines a simple drawing of K_n, in which every two " +
-    "edges meet at most once."
+    "order of the edges at each vertex. A drawable rotation system determines which edges cross; RotSysView " +
+    "draws a simple drawing of K_n with it, in which every two edges meet at most once."
 
 /** The Welcome dialog's text. */
 internal const val WELCOME_TEXT = "$ROTSYS_INTRO Load an example and change it by flips: click a light yellow face."
@@ -94,17 +94,20 @@ private val GENERAL_TEXT = listOf(
         "or by pinching.",
     "A rotation system that is not drawable is shown with the obstruction it contains (Pi4o, Pi5,1o or Pi5,2o).",
     "The Rotation system menu has Examples..., Import... and Export... (text), Open file..., Save file... and " +
-        "Export SVG.... A set of several systems: < > in the toolbar or PageUp / PageDown step through it. Undo " +
+        "Export SVG... A set of several systems: < > in the toolbar or PageUp / PageDown step through it. Undo " +
         "and Redo are in the Edit menu.",
 )
 
 private val VISUALIZATION_TEXT = listOf(
     "Every crossing becomes a vertex (the planarization). Settings > Planarization chooses how the order of the " +
-        "crossings along the edges is found: routing (default), SAT as in rotsys_draw.sage, or the search of " +
+        "crossings along the edges is found: routing (default: the edges are inserted one by one, leaving and " +
+        "entering their vertices where the rotations say and crossing exactly the right edges), SAT as in " +
+        "rotsys_draw.sage, or the search of " +
         "draw2.sage. Each gives a drawing with this rotation system, not always the same one; SAT and the search " +
         "are slow from n = 6 on.",
     "Iterated Tutte embedding: the outer face is a regular polygon, every other vertex sits at the weighted " +
-        "average of its neighbors; the weights are updated and the graph embedded again, up to Max. iterations " +
+        "average of its neighbors. Then each edge weight moves towards the squared edge length and grows with the " +
+        "areas of its two faces, and the graph is embedded again, up to Max. iterations " +
         "times (draw2: 100, rotsys_draw: 20). Every edge is a B-spline through its crossings.",
     "The outer face is the face with the fewest crossings (draw2), or a face of vertices only, else the largest " +
         "(rotsys_draw); right-click a face for Make outer face.",
@@ -123,10 +126,10 @@ private val WIDGETS_TEXT = listOf(
 )
 
 private val FORMATS_TEXT = listOf(
-    "Rotations: one line per vertex 0, 1, ..., n-1, its rotation (0-based). Lines with the numbers 1..n are " +
+    "Rotations: one line per vertex 0, 1, ..., n-1, its rotation (0-based, as pyrslib's to_string). Lines with the numbers 1..n are " +
         "read as 1-based. Several systems are separated by an empty line.",
-    "JSON: [[1,2,3],[0,2,3],[0,1,3],[0,1,2]], one system per line.",
-    "Lidický's lines: n 0  1:432 2:431 3:412 4:123, 1-based.",
+    "JSON: [[1,2,3],[0,2,3],[0,1,3],[0,1,2]], one system per line (rotsys-sat's output).",
+    "Lidický's lines: n 0  1:432 2:431 3:412 4:123, 1-based (the data of Balogh, Lidický, Salazar).",
     "Save file writes JSON {\"name\": ..., \"rotation_systems\": [...]} or the JSON lines as text. A file with " +
         "several systems is loaded as a set.",
 )

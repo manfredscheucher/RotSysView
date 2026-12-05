@@ -26,23 +26,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
  * The info element of all of Manfred's apps (UI conventions 2026-12-05): [header] (the compact,
- * essential part), then a small circled "i"; a click expands [info] inline below, a second click
- * folds it. Expert information (background, sources, theory) lives there, never in a modal dialog.
+ * essential part), then a small circled "i" (and [trailing] at the right end, e.g. a value); a click
+ * expands [info] inline below, a second click folds it. Expert information (background, sources, theory) lives there, never in a modal dialog.
  * Test tags `info-[tag]` (the icon) and `info-[tag]-text` (the expanded part).
  */
 @Composable
-fun InfoRow(tag: String, header: @Composable RowScope.() -> Unit, info: @Composable ColumnScope.() -> Unit) {
+fun InfoRow(
+    tag: String,
+    header: @Composable RowScope.() -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
+    info: @Composable ColumnScope.() -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            header()
-            InfoIcon(tag, open) { open = !open }
+            Row(Modifier.weight(1f, fill = trailing != null), verticalAlignment = Alignment.CenterVertically) {
+                // the header gives way, so the "i" stays visible next to a long header
+                Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically, content = header)
+                InfoIcon(tag, open) { open = !open }
+            }
+            trailing?.invoke()
         }
         if (open) Column(
             Modifier.fillMaxWidth().padding(vertical = 2.dp)
@@ -56,8 +67,8 @@ fun InfoRow(tag: String, header: @Composable RowScope.() -> Unit, info: @Composa
 
 /** [InfoRow] whose info is the plain [text]. */
 @Composable
-fun InfoRow(tag: String, text: String, header: @Composable RowScope.() -> Unit) =
-    InfoRow(tag, header) { Text(text, style = MaterialTheme.typography.bodySmall) }
+fun InfoRow(tag: String, text: String, trailing: (@Composable () -> Unit)? = null, header: @Composable RowScope.() -> Unit) =
+    InfoRow(tag, header, trailing) { Text(text, style = MaterialTheme.typography.bodySmall) }
 
 /** The "i" in a circle (a glyph in a drawn circle, no icon font), filled while [open]. */
 @Composable
@@ -67,6 +78,7 @@ private fun InfoIcon(tag: String, open: Boolean, onClick: () -> Unit) {
         Modifier.padding(4.dp).size(18.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
             .border(1.5.dp, color, CircleShape)
             .then(if (open) Modifier.background(color) else Modifier)
+            .semantics { contentDescription = if (open) "Less info" else "More info" }
             .testTag("info-$tag"),
         contentAlignment = Alignment.Center,
     ) {

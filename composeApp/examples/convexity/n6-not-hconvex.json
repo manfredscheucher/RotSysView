@@ -1,9 +1,10 @@
 {
   "name": "n6-not-hconvex",
   "n": 6,
-  "group": "Not convex or not h-convex",
-  "label": "n6-not-hconvex",
-  "description": "Convex, not h-convex: Π6oh.",
+  "group": "Obstruction to h-convexity",
+  "label": "Pi6oh",
+  "description": "Convex, not h-convex.",
+  "properties": ["convex"],
   "links": [
     {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],

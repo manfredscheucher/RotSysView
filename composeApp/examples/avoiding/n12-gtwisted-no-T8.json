@@ -1,9 +1,10 @@
 {
   "name": "n12-gtwisted-no-T8",
   "n": 12,
-  "group": "Avoiding C_k and T_k",
-  "label": "n12-gtwisted-no-T8",
-  "description": "Generalized twisted without T_8: N_gt(T8) > 12 (Section 5.5).",
+  "group": "Without C_k or T_k",
+  "label": "n = 12, no T_8",
+  "description": "Generalized twisted without T_8: N_gt(T_8) > 12 (Section 5.5).",
+  "properties": ["generalized twisted", "crossing-maximal"],
   "links": [
     {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],

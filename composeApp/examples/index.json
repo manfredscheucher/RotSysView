@@ -1,89 +1,91 @@
 {
-  "supergroups": [
+  "groups": [
     {
-      "id": "database",
-      "title": "Database",
-      "groups": [
-        {
-          "id": "all",
-          "title": "All drawings of small K_n",
-          "files": [
-            "all/n4-all.json",
-            "all/n5-all.json",
-            "all/n6-all.json",
-            "all/n7-all.json"
-          ]
-        }
+      "id": "all",
+      "title": "All drawings of small K_n",
+      "info": "Every simple drawing of K_n for n up to 7, up to relabeling and mirroring (OEIS A276110).",
+      "files": [
+        "all/n4-all.json",
+        "all/n5-all.json",
+        "all/n6-all.json",
+        "all/n7-all.json"
       ]
     },
     {
-      "id": "sat-framework",
-      "title": "SAT framework examples",
-      "groups": [
-        {
-          "id": "convexity",
-          "title": "Not convex or not h-convex",
-          "files": [
-            "convexity/n5-not-convex-1.json",
-            "convexity/n5-not-convex-2.json",
-            "convexity/n6-not-hconvex.json"
-          ]
-        },
-        {
-          "id": "all-edges-crossed",
-          "title": "Every edge crossed",
-          "files": [
-            "all-edges-crossed/n11-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n12-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n13-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n14-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n15-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n15-hconvex-all-edges-crossed-sub.json",
-            "all-edges-crossed/n16-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n17-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n18-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n19-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n20-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n21-hconvex-all-edges-crossed.json",
-            "all-edges-crossed/n22-hconvex-all-edges-crossed-sub.json"
-          ]
-        },
-        {
-          "id": "crossing-families",
-          "title": "No large crossing family",
-          "files": [
-            "crossing-families/n16-hconvex-no-4-crossing-family.json"
-          ]
-        },
-        {
-          "id": "avoiding",
-          "title": "Avoiding C_k and T_k",
-          "files": [
-            "avoiding/n12-gtwisted-no-T8.json",
-            "avoiding/n16-no-C5-T6.json",
-            "avoiding/n20-hconvex-no-C6.json",
-            "avoiding/n21-hconvex-no-C6.json",
-            "avoiding/n23-no-C6-T5.json"
-          ]
-        },
-        {
-          "id": "empty-triangles",
-          "title": "Empty triangles",
-          "files": [
-            "empty-triangles/n8-unlucky.json",
-            "empty-triangles/n10-unlucky.json",
-            "empty-triangles/n11-hconvex-75-empty-triangles.json",
-            "empty-triangles/n12-hconvex-92-empty-triangles.json"
-          ]
-        },
-        {
-          "id": "plane-hc",
-          "title": "Plane Hamiltonian cycles",
-          "files": [
-            "plane-hc/n8-HC-not-extendable-2n-3.json",
-            "plane-hc/n11-noT5-HC-plus-star.json"
-          ]
-        }
+      "id": "convex-obstructions",
+      "title": "Obstructions to convexity",
+      "info": "A drawing is convex if every triangle has a convex side: a side that contains every edge between its vertices. It is convex if and only if it contains neither Pi5,1oc nor Pi5,2oc.",
+      "files": [
+        "convexity/n5-not-convex-2.json",
+        "convexity/n5-not-convex-1.json"
+      ]
+    },
+    {
+      "id": "hconvex-obstruction",
+      "title": "Obstruction to h-convexity",
+      "info": "A convex drawing is h-convex (hereditarily convex) if the convex sides can be chosen nested. It is h-convex if and only if it does not contain Pi6oh.",
+      "files": [
+        "convexity/n6-not-hconvex.json"
+      ]
+    },
+    {
+      "id": "all-edges-crossed",
+      "title": "h-convex, every edge crossed",
+      "info": "Convex drawings with n up to 10 have an uncrossed edge; the SAT paper finds h-convex ones with every edge crossed for n = 11 to 21.",
+      "files": [
+        "all-edges-crossed/n11-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n12-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n13-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n14-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n15-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n15-hconvex-all-edges-crossed-sub.json",
+        "all-edges-crossed/n16-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n17-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n18-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n19-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n20-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n21-hconvex-all-edges-crossed.json",
+        "all-edges-crossed/n22-hconvex-all-edges-crossed-sub.json"
+      ]
+    },
+    {
+      "id": "crossing-families",
+      "title": "h-convex, no 4-crossing family",
+      "info": "A k-crossing family: k independent edges that cross pairwise.",
+      "files": [
+        "crossing-families/n16-hconvex-no-4-crossing-family.json"
+      ]
+    },
+    {
+      "id": "avoiding",
+      "title": "Without C_k or T_k",
+      "info": "Lower bounds for the generalized Erdős–Szekeres theorem: drawings without the perfect convex C_k or the perfect twisted T_k.",
+      "files": [
+        "avoiding/n12-gtwisted-no-T8.json",
+        "avoiding/n16-no-C5-T6.json",
+        "avoiding/n20-hconvex-no-C6.json",
+        "avoiding/n21-hconvex-no-C6.json",
+        "avoiding/n23-no-C6-T5.json"
+      ]
+    },
+    {
+      "id": "empty-triangles",
+      "title": "Empty triangles",
+      "info": "Harborth's conjecture: at least 2n−4 empty triangles. Aichholzer et al. prove at least n; their proof gives 2n−4 for drawings with a lucky vertex. Unlucky drawings have no lucky vertex.",
+      "files": [
+        "empty-triangles/n8-unlucky.json",
+        "empty-triangles/n10-unlucky.json",
+        "empty-triangles/n11-hconvex-75-empty-triangles.json",
+        "empty-triangles/n12-hconvex-92-empty-triangles.json"
+      ]
+    },
+    {
+      "id": "plane-hc",
+      "title": "Plane Hamiltonian cycles",
+      "info": "Rafla's conjecture: every simple drawing has a plane Hamiltonian cycle. These examples limit stronger forms of it.",
+      "files": [
+        "plane-hc/n8-HC-not-extendable-2n-3.json",
+        "plane-hc/n11-noT5-HC-plus-star.json"
       ]
     }
   ]

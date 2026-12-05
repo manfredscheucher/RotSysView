@@ -2,7 +2,7 @@
   "name": "n5-all",
   "n": 5,
   "group": "All drawings of small K_n",
-  "label": "n5-all",
+  "label": "n = 5",
   "description": "Up to relabeling and mirroring.",
   "links": [
     {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},

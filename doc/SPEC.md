@@ -3,6 +3,58 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-05: Examples by property, tags and filter
+
+Requests (Manfred via the coordinator): group the examples by the property they show or obstruct,
+never by paper or source ("SAT framework examples" must go); the SAT-paper examples are mainly
+obstructions, so "Obstructions to <property>" in the papers' terminology; every example lists its
+properties compactly and the user can filter by property; the source only as "found in ..." behind
+the "i". Binding: the coordinator's UI_CONVENTIONS.md (2026-12-05).
+
+Decisions:
+- Groups (headings checked against arXiv 2504.02650 and 2305.09432 by a research subagent):
+  All drawings of small K_n; Obstructions to convexity (Pi5,2oc, Pi5,1oc = T_5); Obstruction to
+  h-convexity (Pi6oh); h-convex, every edge crossed; h-convex, no 4-crossing family; Without C_k or
+  T_k; Empty triangles (incl. the unlucky drawings); Plane Hamiltonian cycles. Families first.
+  2504.02650 Sec. 5.5 identifies Pi5,1oc with T_5, so the 3-crossing obstruction is Pi5,2oc (the
+  earlier SPEC suspected the two names were swapped). "Obstruction" is the papers' word only for
+  the convexity configurations; the other groups are named by the property they witness.
+- No supergroups any more (index.json is a flat "groups" list with an "info" sentence per group,
+  shown behind the header's "i": the former group descriptions, so Harborth's and Rafla's
+  conjectures, crossing families etc. are not lost).
+- Labels are readable: "n = 11", "n = 8, unlucky", "Pi6oh", ...; a list reads "n = 6, 102 rotation
+  systems". The selected entry shows its description; papers ("Found in: ...") and "Data: ..."
+  behind the "i".
+- Properties: the positive ones the app computes (convex, h-convex, generalized twisted,
+  crossing-maximal), stored per single-system file ("properties") and per family, checked by
+  ExamplesTest, so tags and filter compute nothing. Obstructions are not tagged "not convex"; they
+  are in their group. Filter "Show only:" (chips, AND) hides entries without the properties; a list
+  (the all-drawings sets) stays and Load keeps its matching members (computed on Load, e.g.
+  "n6-all (h-convex)").
+- Review fixes: the "i" stays visible next to long headers; the intro says a drawable rotation
+  system determines the drawing; Properties rows drawable, crossing-maximal, natural and lex-min
+  labeling and the Classes heading have an "i" with the definition (Classes with "Found in" the SAT
+  paper); Help > Visualization keeps the Tutte weight rule and what routing does; Formats keeps the
+  provenance parentheticals; Undo/Redo close the sets notice; the notice's x is drawn (the U+2715
+  glyph is missing in the web font); the sets notice is shorter.
+- Second review: the intro says a drawable rotation system determines which edges cross and
+  RotSysView draws one drawing with it (weak isomorphism, not "the" drawing); a filter chip clears an
+  invalid member number (else Load stayed off); the three files "not in the paper" no longer say
+  "Found in" that paper (n15/n22 -aecsub, n20-hconvex-no-C6); Pi5,1oc listed before Pi5,2oc; under a
+  filter a list reads "n = 6, the matching ones"; the filtered Load runs in the background with a
+  status note (n7-all: about 1.7 s on the JVM, 139 convex, 126 h-convex, 9 generalized twisted, 115
+  crossing-maximal of 11556), yielding every 64 members for the web.
+- Open for Manfred (from the review): the N_gt / N_s / N_hcv bounds stay in the visible descriptions;
+  n11-noT5-HC-plus-star and the 75 / 92 empty-triangle files are "not in a paper" and their point is
+  not stated; n20-hconvex-no-C6 is implied by n21; "Without C_k or T_k" for drawings avoiding both.
+- Not done, needs Manfred: the third convexity class. His pyrslib `ConvexityTest.py` has
+  `test_fconvex` ("f-convex", 4 obstructions on 7 and 52 on 8 vertices, its script says "necessary
+  conditions, not sure if sufficient yet"); 2403.12898 defines f-convex (face convex). "cell-convex"
+  / "c-convex" appears in none of his programs or the three papers. rotsys-sat itself is not checked
+  out under ~/github. Also open: Welcome and Error stay dialogs (Welcome as in the sister apps,
+  Error is a failed action); a filter inside a loaded set (step only through convex members of the
+  current set) is not built, only the filtered Load of a list.
+
 ## 2026-12-05: Less text, no pointless dialogs, examples by name
 
 Request (Manfred's UX feedback for PoCoView/ArrView, applied here via the coordinator):

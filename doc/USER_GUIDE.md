@@ -70,38 +70,32 @@ the browser.
 
 All of these are in the Rotation system menu.
 
-**Examples...** lists the bundled rotation systems in two supergroups, each split into groups. Every
-supergroup and group can be opened; an open one starts with what it shows. The sets of a group are ordered by n. Closing the node that holds the selected
-entry clears the selection.
+**Examples...** lists the bundled rotation systems by property. "Show only:" at the top filters by
+convex, h-convex, generalized twisted and crossing-maximal (several: all of them). Every entry shows
+its properties as small tags; a group header's "i" says what the property is.
 
-- Database
-  - All drawings of small K_n: every simple drawing of K_n for n = 4 to 7 up to relabeling and
-    mirroring, 2, 5, 102 and 11556 drawings, enumerated with rotsys-sat. The counts are those of
-    Aichholzer et al. (enumerated up to n = 8) and OEIS A276110.
-- SAT framework examples (rotsys-sat)
-  - Families: Perfect convex C_n (n = 4 to 20) and Perfect twisted T_n (n = 4 to 18), generated for
-    the n you choose (default 6) with `−` and `+` or by typing.
-  - Not convex or not h-convex: the forbidden configurations of convex and h-convex drawings.
-  - Every edge crossed: h-convex drawings in which every edge is crossed (n = 11 to 21, and two more).
-  - No large crossing family, Avoiding C_k and T_k: drawings mostly from the SAT paper.
-  - Empty triangles: Harborth's conjecture (at least 2n−4 empty triangles) and drawings without a
-    lucky vertex. Plane Hamiltonian cycles: limits of stronger forms of Rafla's conjecture.
+- Families: Perfect convex C_n (n = 4 to 20) and Perfect twisted T_n (n = 4 to 18), generated for the
+  n you choose (default 6) with `−` and `+` or by typing.
+- All drawings of small K_n: every simple drawing of K_n for n = 4 to 7 up to relabeling and
+  mirroring, 2, 5, 102 and 11556 drawings.
+- Obstructions to convexity (Pi5,1oc = T_5 and Pi5,2oc), Obstruction to h-convexity (Pi6oh).
+- h-convex, every edge crossed; h-convex, no 4-crossing family; Without C_k or T_k; Empty triangles;
+  Plane Hamiltonian cycles.
 
-The selected entry shows its description, n and the number of rotation systems first, then its
-sources: papers, OEIS and data that contain it (several where several people found it), and where the
-bundled data is from.
-An entry with several rotation systems has "(k)" after its name and a number field with `−` and `+` to
+The selected entry shows its description; its "i" shows where it was found (papers) and where the
+bundled data is from. An entry with several rotation systems has a number field with `−` and `+` to
 choose one ("1 of 102"; a number out of range disables Load). Load opens the whole set at the chosen
-member, so you can step through the others with `<` `>`. The dialog remembers its state while the app
-runs. The yellow box has a mail address for sending interesting rotation systems or feedback (as in the
-Welcome and About dialogs).
+member, so you can step through the others with `<` `>`; under a filter, Load keeps only the matching
+members. Choosing an entry, its n or member computes nothing; only Load does. Closing the group that
+holds the selected entry clears the selection. The dialog remembers its state while the app runs.
+The yellow box at the bottom has a mail address for sending interesting rotation systems or feedback.
 
 Some large examples cannot be drawn in time (see [Drawing problems](#drawing-problems)).
 
 ![Examples dialog](img/examples.png)
 
 **Import...** reads pasted text, one or more rotation systems; the format is detected (see
-[File formats](#file-formats)). The dialog lists the formats above the text field.
+[File formats](#file-formats)). The "i" above the text field lists the formats.
 
 **Open file...** reads `.json`, `.json0` (rotsys-sat) and `.txt` files. On the web this uses the
 browser's file picker, on the desktop a file chooser. The status then says "Opened <file>" (with the
@@ -111,8 +105,8 @@ Loading is one undo step and fits the view.
 
 ### Several rotation systems
 
-A file, a pasted text or an example set can hold several rotation systems. After loading, a notice says
-how many were loaded ("Don't show again" turns it off). Then one is shown at a time:
+A file, a pasted text or an example set can hold several rotation systems. After loading, a slim notice bar
+above the canvas says how many were loaded; x closes it, "Don't show again" turns it off for good. Then one is shown at a time:
 the toolbar shows the arrows `<` `>` with "i / n" between them, and the status says "set i/n";
 PageUp/PageDown (or `,` and `.`) do the same. Changes to one rotation system are kept when you switch to
 another; switching clears the undo history and goes back to the default outer face.
@@ -262,7 +256,7 @@ Help → Visualization explains the planarization, the Tutte iteration and the o
 
 ## Help
 
-The Help menu has short pages (General, Visualization, Widgets, Formats, Keyboard shortcuts) and About
+The Help menu has short pages (General, Visualization, Widgets, Formats, Keyboard shortcuts, Further reading: links to databases and websites) and About
 RotSysView..., laid out as in Manfred's other apps: what RotSysView is, the open source code on GitHub,
 related links, literature, then the collapsed Terms & privacy (web), version information and license
 texts, and the feedback box last.

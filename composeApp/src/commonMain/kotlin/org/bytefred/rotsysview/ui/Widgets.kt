@@ -93,6 +93,13 @@ private fun ValueRow(label: String, value: String) = Row(Modifier.padding(vertic
     Text(value, style = MaterialTheme.typography.bodyMedium)
 }
 
+/** A [ValueRow] whose label has an "i" with [info] (what the term means). */
+@Composable
+private fun ValueRow(label: String, value: String, info: String) =
+    InfoRow(label, info, trailing = { Text(value, style = MaterialTheme.typography.bodyMedium) }) {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
+
 private fun yesNo(b: Boolean) = if (b) "yes" else "no"
 
 /** The numbers and classes of the rotation system; crossings and flips large on top. */
@@ -106,16 +113,21 @@ private fun PropertiesWidget(state: AppState) {
         BigNumber("flips", if (obstruction == null) state.flips.size.toString() else "-", Modifier.weight(1f))
     }
     ValueRow("n", "${rs.n}")
-    ValueRow("drawable", if (obstruction == null) "yes" else "no")
+    ValueRow("drawable", if (obstruction == null) "yes" else "no", DRAWABLE_INFO)
     if (obstruction != null) {
         Text("contains $obstruction", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("obstruction"))
         return
     }
-    ValueRow("crossing-maximal", yesNo(crossingMaximal(rs.n, crossings)) + " (${binomial(rs.n, 4)} K4s)")
-    ValueRow("natural labeling", yesNo(rs.isNatural))
+    ValueRow("crossing-maximal", yesNo(crossingMaximal(rs.n, crossings)) + " (${binomial(rs.n, 4)} K4s)", "Every K4 has a crossing.")
+    ValueRow("natural labeling", yesNo(rs.isNatural), "Vertex 0 sees 1, 2, ..., n-1 in this order.")
     val (lex, _) = remember(rs) { rs.lexmin() }
-    ValueRow("lex-min labeling", yesNo(lex == rs))
-    InfoRow("classes", CLASSES_INFO) { Heading("Classes") }
+    ValueRow("lex-min labeling", yesNo(lex == rs), "The lexicographically smallest labeling, as pyrslib's.")
+    Box(Modifier.padding(top = 8.dp)) {
+        InfoRow("classes", { Text("Classes", style = MaterialTheme.typography.titleSmall) }) {
+            Text(CLASSES_INFO, style = MaterialTheme.typography.bodySmall)
+            LinkText("Found in: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", SAT_PAPER_URL, MaterialTheme.typography.bodySmall)
+        }
+    }
     ValueRow("convex", yesNo(remember(rs) { rs.isConvex }))
     ValueRow("h-convex", yesNo(remember(rs) { rs.isHConvex }))
     ValueRow("generalized twisted", yesNo(remember(rs) { rs.isGeneralizedTwisted }))
@@ -368,8 +380,14 @@ internal const val LAYOUT_INFO = "Parameters of the drawing only (iterated Tutte
 internal const val FLIP_INFO = "A flip (a, b, c) needs c right after b in the rotation of a and a right after c in the " +
     "rotation of b; it swaps them. Only flips that give a drawable rotation system are listed."
 
-internal const val CLASSES_INFO = "Tested with the forbidden configurations of rotsys-sat (Bergold, Scheucher: " +
-    "Investigating Simple Drawings of K_n using SAT, in About > Literature)."
+internal const val CLASSES_INFO = "Convex: every triangle has a convex side, a side that contains every edge between " +
+    "its vertices. h-convex (hereditarily convex): the convex sides can be chosen nested. Generalized twisted: for " +
+    "n at least 7, every 5 vertices induce T_5. Tested with the forbidden configurations of rotsys-sat."
+
+internal const val DRAWABLE_INFO = "Drawable as a simple drawing: it contains none of Pi4o, Pi5,1o, Pi5,2o " +
+    "(Bergold, Scheucher, Theorem 3, after Kynčl). Else no drawing is shown."
+
+private const val SAT_PAPER_URL = "https://arxiv.org/abs/2504.02650"
 
 /** [v] with one decimal, the same on the JVM and the web (where 3.0 prints as "3"). */
 internal fun oneDecimal(v: Float): String {
