@@ -174,13 +174,14 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 MenuItem(state, "Open file...", shortcut = "Ctrl+O") { openFile() }
                 MenuItem(state, "Save file...", shortcut = "Ctrl+S") { openDialog(DialogKind.SAVE) }
                 HorizontalDivider()
-                MenuItem(state, "Export SVG...", enabled = state.currentDrawing != null) {
+                // a disabled entry says why (UI conventions)
+                MenuItem(state, if (state.currentDrawing != null) "Export SVG..." else "Export SVG... (no drawing)", enabled = state.currentDrawing != null) {
                     state.currentDrawing?.let { saver("${state.fileName}.svg", drawingSvg(it, state.colorScheme, state.lineWidth, state.showLabels).encodeToByteArray()) }
                 }
             }
             MenuButton(state, "Edit") {
-                MenuItem(state, "Undo", enabled = state.canUndo, shortcut = "Ctrl+Z") { state.undo() }
-                MenuItem(state, "Redo", enabled = state.canRedo, shortcut = "Ctrl+Shift+Z") { state.redo() }
+                MenuItem(state, if (state.canUndo) "Undo" else "Undo (nothing to undo)", enabled = state.canUndo, shortcut = "Ctrl+Z") { state.undo() }
+                MenuItem(state, if (state.canRedo) "Redo" else "Redo (nothing to redo)", enabled = state.canRedo, shortcut = "Ctrl+Shift+Z") { state.redo() }
             }
             MenuButton(state, "View") {
                 MenuItem(state, "Fit", shortcut = "0") { state.requestFit() }

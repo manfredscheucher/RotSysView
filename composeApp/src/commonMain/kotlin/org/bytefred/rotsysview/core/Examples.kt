@@ -1,20 +1,13 @@
 package org.bytefred.rotsysview.core
 
-/** A link of a supergroup, a group or a set: a paper ("Paper: ...") or a website. */
+/** A source of a set: a paper ("Paper: ..."); databases and websites are in Help > Further reading. */
 data class ExampleLink(val title: String, val url: String)
 
 /**
  * A top-level node of the examples tree (`composeApp/examples/index.json`, `"supergroups"`), e.g.
  * Database or SAT framework examples. [id] is unique among the supergroups.
  */
-class ExampleSupergroup(
-    val id: String,
-    val title: String,
-    /** One or two short sentences, or null. */
-    val description: String?,
-    /** Shown below its header. */
-    val links: List<ExampleLink>,
-) {
+class ExampleSupergroup(val id: String, val title: String) {
     override fun toString() = id
 }
 
@@ -22,20 +15,16 @@ class ExampleSupergroup(
  * A group of bundled examples inside its [supergroup] (in display order, as in the index). [id] is
  * unique among all groups (the loader checks it, see [Examples.group]).
  */
-class ExampleGroup(
-    val supergroup: ExampleSupergroup,
-    val id: String,
-    val title: String,
-    /** One or two short sentences, or null. */
-    val description: String?,
-    /** Its links (none in RotSysView: the sources are on the sets); left out when they are exactly the supergroup's. */
-    val links: List<ExampleLink>,
-) {
+class ExampleGroup(val supergroup: ExampleSupergroup, val id: String, val title: String) {
     override fun toString() = "${supergroup.id}/$id"
 }
 
-/** A family generated for any n in [minN]..[maxN] (rotsys-sat's formulas), the first group of supergroup [supergroupId]. */
-enum class ExampleFamily(val title: String, val description: String, val minN: Int, val maxN: Int, val generate: (Int) -> RotationSystem) {
+/**
+ * A family generated for any n in [minN]..[maxN] (rotsys-sat's formulas), listed first in the
+ * Examples dialog, the most basic one first. Only Load generates ([generate]); choosing a family or
+ * its n computes nothing.
+ */
+enum class ExampleFamily(val title: String, val description: String, val minN: Int, val maxN: Int, private val build: (Int) -> RotationSystem) {
     PERFECT_CONVEX(
         "Perfect convex C_n", "Vertex k sees the other vertices in increasing order.", 4, 20, RotationSystem::perfectConvex,
     ),
@@ -45,8 +34,18 @@ enum class ExampleFamily(val title: String, val description: String, val minN: I
     ;
 
     val link: ExampleLink get() = ExampleLink("Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "https://arxiv.org/abs/2504.02650")
-    val supergroupId: String get() = "sat-framework"
     val id: String get() = name.lowercase().replace('_', '-')
+
+    fun generate(n: Int): RotationSystem {
+        generations++
+        return build(n)
+    }
+
+    companion object {
+        /** How often [generate] ran (the tests check that choosing in the dialog generates nothing). */
+        internal var generations = 0
+            private set
+    }
 }
 
 /**
@@ -66,13 +65,16 @@ class ExampleSet internal constructor(
     val label: String,
     /** One short sentence (may be empty: the group's says it all). */
     val description: String,
-    /** Its sources (papers, OEIS, data), shown below its description and parameters. */
+    /** Its papers, shown below its description and parameters (may be empty). */
     val links: List<ExampleLink>,
     /** Where the data comes from, null if typed in. */
     val source: String?,
     private val members: List<Any?>,
 ) {
     private val decoded = HashMap<Int, RotationSystem>()
+
+    /** How many members are decoded so far (the tests check that choosing one decodes nothing). */
+    internal val decodedCount: Int get() = decoded.size
 
     /** Number of members. */
     val size: Int get() = members.size
@@ -128,13 +130,13 @@ object Examples {
             val so = jsonObject(s, INDEX)
             // the sources are on the sets (Manfred), as in ArrView and PoCoView
             require("links" !in so) { "$INDEX: supergroup '${so["id"]}' has links; they belong to its sets" }
-            val sg = ExampleSupergroup(so.string("id", INDEX), so.string("title", INDEX), so.optString("description", INDEX), links(so, INDEX))
+            val sg = ExampleSupergroup(so.string("id", INDEX), so.string("title", INDEX))
             require(supergroups.none { it.id == sg.id }) { "$INDEX: supergroup id '${sg.id}' twice" }
             supergroups += sg
             for (g in so.list("groups", INDEX)) {
                 val go = jsonObject(g, INDEX)
                 require("links" !in go) { "$INDEX: group '${go["id"]}' has links; they belong to its sets" }
-                val group = ExampleGroup(sg, go.string("id", INDEX), go.string("title", INDEX), go.optString("description", INDEX), links(go, INDEX))
+                val group = ExampleGroup(sg, go.string("id", INDEX), go.string("title", INDEX))
                 groups += group
                 val paths = go.list("files", INDEX).map { it as? String ?: error("$INDEX: file names must be strings") }
                 require(paths.size == paths.toSet().size) { "$INDEX: a file twice in '$group'" }
@@ -201,9 +203,6 @@ object Examples {
 
     /** The groups of [supergroup], in display order. */
     fun groupsIn(supergroup: ExampleSupergroup): List<ExampleGroup> = groups.filter { it.supergroup == supergroup }
-
-    /** The families of [supergroup] (shown as its first group). */
-    fun familiesIn(supergroup: ExampleSupergroup): List<ExampleFamily> = ExampleFamily.entries.filter { it.supergroupId == supergroup.id }
 
     /** The set with the given [name] (its first listing), or null. */
     fun byName(name: String): ExampleSet? = sets.firstOrNull { it.name == name }

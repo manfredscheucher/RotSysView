@@ -86,7 +86,6 @@ fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close
         TextButton(onClick = state::cancelLeave) { Text("Cancel") }
     }
     // last, so it shows on top of the dialog the error came from
-    state.loadedSetsNotice?.let { count -> if (loadPref(SETS_NOTICE_PREF) != "off") SetsLoadedDialog(state, count) else state.loadedSetsNotice = null }
     state.error?.let { ErrorDialog(it) { state.error = null } }
 }
 
@@ -179,7 +178,9 @@ private fun ImportDialog(state: AppState, close: () -> Unit) {
             }) { Text("Import") }
         },
     ) {
-        Text(IMPORT_FORMATS, style = MonoStyle)
+        InfoRow("import-formats", { Text("Paste one or more rotation systems; the format is detected.", style = MaterialTheme.typography.bodyMedium) }) {
+            Text(IMPORT_FORMATS, style = MonoStyle)
+        }
         OutlinedTextField(
             text, onValueChange = { text = it },
             textStyle = MonoStyle,
@@ -220,27 +221,6 @@ private fun feedbackMailto(): String {
 }
 
 private const val EMAIL = "manfred.scheucher@proton.me"
-
-/** After loading a file or an example set with several rotation systems (ArrView's / PoCoView's sets notice). */
-@Composable
-private fun SetsLoadedDialog(state: AppState, count: Int) {
-    var dontShow by remember { mutableStateOf(false) }
-    fun done() { if (dontShow) savePref(SETS_NOTICE_PREF, "off"); state.loadedSetsNotice = null }
-    AlertDialog(
-        onDismissRequest = ::done,
-        confirmButton = { TextButton(onClick = ::done) { Text("OK") } },
-        title = { Text("$count rotation systems loaded") },
-        text = {
-            Column {
-                Text(
-                    "Showing ${if (state.setIndex == 0) "the first" else "rotation system ${state.setIndex + 1}"} of $count. Switch between them with the arrows < > at the top (or PageUp / PageDown).",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                DontShowAgain(dontShow) { dontShow = it }
-            }
-        },
-    )
-}
 
 /** "Don't show again" (the label toggles too). */
 @Composable

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -65,28 +66,57 @@ class AppUiTest {
         s.toggleWidget(Widget.SETTINGS)
         assertEquals(listOf(Widget.PROPERTIES, Widget.SETTINGS), s.openWidgets.toList())
         setContent { App(s, initialDialog = DialogKind.NONE) }
-        onNodeWithTag("max-widgets-plus").performClick()
+        onNodeWithTag("max-widgets-plus").performScrollTo().performClick()
         waitForIdle()
         assertEquals(3, s.maxColumns)
+        // the compact field: typed, out of range refused
+        onNodeWithTag("max-widgets").performTextReplacement("9")
+        waitForIdle()
+        assertEquals(3, s.maxColumns)
+        onNodeWithTag("max-widgets").performTextReplacement("2")
+        waitForIdle()
+        assertEquals(2, s.maxColumns)
+        onNodeWithTag("max-widgets-plus").performClick()
+        waitForIdle()
         s.toggleWidget(Widget.FLIPS)
         assertEquals(3, s.openWidgets.size)
     }
 
     @Test
-    fun setsNotice() = runComposeUiTest {
+    fun setsNoticeIsABarNotADialog() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         s.loadSet("two", RsSet.of(listOf(s.rs, s.rs)))
         waitForIdle()
-        onNodeWithText("2 rotation systems loaded").assertIsDisplayed()
-        onNodeWithText("Don't show again").performClick()
-        onNodeWithText("OK").performClick()
+        onNodeWithTag("notice-text").assertTextEquals(setsNotice(2))
+        onNodeWithTag("big-dialog").assertDoesNotExist()
+        // the app stays usable: a flip while the notice shows
+        waitUntil(timeoutMillis = 10_000) { s.currentDrawing != null }
+        val f = s.flips.first()
+        onNodeWithTag("flip-${f.a}-${f.b}-${f.c}").performClick()
         waitForIdle()
-        assertNull(s.loadedSetsNotice)
-        // turned off: the next set loads without it
+        assertNotNull(s.notice)
+        // close (x): shown again with the next set
+        onNodeWithTag("notice-close").performClick()
+        waitForIdle()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
+        s.loadSet("three", RsSet.of(listOf(s.rs, s.rs, s.rs)))
+        waitForIdle()
+        onNodeWithTag("notice-text").assertTextEquals(setsNotice(3))
+        // a single system: the stale notice goes
+        s.load("one", s.rs)
+        waitForIdle()
+        assertNull(s.notice)
         s.loadSet("two", RsSet.of(listOf(s.rs, s.rs)))
         waitForIdle()
-        assertNull(s.loadedSetsNotice)
+        // Don't show again is stored: the next set loads without it
+        onNodeWithTag("notice-dont-show").performClick()
+        waitForIdle()
+        assertNull(s.notice)
+        assertEquals("off", loadPref(SETS_NOTICE_PREF))
+        s.loadSet("two", RsSet.of(listOf(s.rs, s.rs)))
+        waitForIdle()
+        assertNull(s.notice)
     }
 
     @Test
@@ -137,19 +167,17 @@ class AppUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples...").performClick()
-        onNodeWithText("SAT framework examples").performClick()
         onNodeWithText("Families").performClick()
-        // the tree keys as ArrView's and PoCoView's
-        assertEquals(listOf("SG/sat-framework", "G/sat-framework/families"), s.examples.expanded.toList())
+        assertEquals(listOf(FAMILIES_KEY), s.examples.expanded.toList())
         onNodeWithText("Perfect twisted T_n").performClick()
         onNodeWithText("Load").performClick()
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 6 && s.currentDrawing != null }
         assertEquals(ExampleFamily.PERFECT_TWISTED.generate(6), s.rs)
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples...").performClick()
-        onNodeWithText("Every edge crossed").assertIsDisplayed()
-        // collapsing the supergroup that holds the selection clears it
-        onNodeWithText("SAT framework examples").performClick()
+        onNodeWithText("Perfect twisted T_n").assertIsDisplayed()
+        // collapsing the node that holds the selection clears it
+        onNodeWithText("Families").performClick()
         assertNull(s.examples.family)
         onNodeWithText("Cancel").performClick()
         onNodeWithText("Help").performClick()
@@ -158,6 +186,16 @@ class AppUiTest {
         onNodeWithText("OK").performClick()
         waitUntil(timeoutMillis = 10_000) { s.currentDrawing != null }
         assertNotNull(s.currentDrawing)
+        // Further reading: the databases and websites, one link per line
+        onNodeWithText("Help").performClick()
+        onNodeWithText("Further reading...").performClick()
+        onNodeWithText("OEIS A276110", substring = true).assertIsDisplayed()
+        onNodeWithText("rotsys-sat examples on GitHub", substring = true).assertIsDisplayed()
+        onNodeWithText("OK").performClick()
+        // the flip definition behind the i of the Flips widget
+        onNodeWithText("A flip (a, b, c)", substring = true).assertDoesNotExist()
+        onNodeWithTag("info-flips").performClick()
+        onNodeWithText(FLIP_INFO).assertIsDisplayed()
     }
 
     @Test
@@ -187,21 +225,90 @@ class AppUiTest {
     }
 
     @Test
+    fun examplesTreeByNameFamiliesFirstNoPointlessNesting() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        onNodeWithText("Rotation system").performClick()
+        onNodeWithText("Examples...").performClick()
+        // top level: the families first, the Database's only group in its place, then SAT framework examples
+        fun top(text: String) = onNodeWithText(text, substring = true).getUnclippedBoundsInRoot().top
+        assertTrue(top("Families") < top("All drawings of small K_n"))
+        assertTrue(top("All drawings of small K_n") < top("SAT framework examples"))
+        onNodeWithText("Database").assertDoesNotExist()
+        // the feedback box is last
+        assertTrue(top("SAT framework examples") < top("Know a rotation system"))
+        onNodeWithText("Families").performClick()
+        assertTrue(top("Perfect convex C_n") < top("Perfect twisted T_n"))
+        // a group of one set is that set, no descriptions under the group names
+        onNodeWithText("SAT framework examples").performClick()
+        onNodeWithText("No large crossing family").assertDoesNotExist()
+        onNodeWithText("n16-hconvex-no-4-crossing-family").assertExists()
+        onNodeWithTag("group-info").assertDoesNotExist()
+        onNodeWithTag("supergroup-info").assertDoesNotExist()
+        onNodeWithText("Cancel").performClick()
+    }
+
+    /** Choosing a family or a set and changing its n or member computes nothing; Load generates. */
+    @Test
+    fun choosingInTheExamplesComputesNothing() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        waitUntil(timeoutMillis = 10_000) { s.currentDrawing != null }
+        val rs = s.rs
+        val generations = ExampleFamily.generations
+        val n7 = Examples.byName("n7-all")!!
+        val decoded = n7.decodedCount
+        onNodeWithText("Rotation system").performClick()
+        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Families").performClick()
+        onNodeWithText("Perfect convex C_n").performClick()
+        onNodeWithTag("family-n-plus").performClick()
+        onNodeWithTag("family-n").performTextReplacement("12")
+        onNodeWithText("Perfect twisted T_n").performClick()
+        onNodeWithTag("family-n-minus").performClick()
+        onNodeWithText("All drawings of small K_n").performScrollTo().performClick()
+        onNodeWithText("n7-all (11556)").performScrollTo().performClick()
+        onNodeWithTag("example-index").performTextReplacement("500")
+        onNodeWithTag("example-index-plus").performClick()
+        waitForIdle()
+        assertEquals(generations, ExampleFamily.generations)
+        assertEquals(decoded, n7.decodedCount)
+        assertEquals(rs, s.rs)
+        assertTrue(!s.computing)
+        // Load decodes just the chosen member
+        onNodeWithText("Load").performClick()
+        waitUntil(timeoutMillis = 10_000) { s.rs.n == 7 && s.currentDrawing != null }
+        assertEquals(n7.rotationSystem(500), s.rs)
+        assertEquals(500, s.setIndex)
+        // a family: generated once, on Load
+        onNodeWithText("Rotation system").performClick()
+        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Perfect twisted T_n").performScrollTo().performClick()
+        onNodeWithText("Load").performClick()
+        waitUntil(timeoutMillis = 10_000) { s.rs.n == 5 && s.currentDrawing != null }
+        assertEquals(generations + 1, ExampleFamily.generations)
+    }
+
+    @Test
     fun examplesTreeSupergroupsGroupsLoad() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples...").performClick()
-        // Database > All drawings of small K_n > n5-all: the whole set of 6
-        onNodeWithText("Database").performClick()
-        onNodeWithText("Complete lists for small n.").assertIsDisplayed()
+        // All drawings of small K_n > n5-all: the whole set of 6
         onNodeWithText("All drawings of small K_n").performClick()
         // the sources show with the selected set, not with the group
-        onNodeWithText("Paper: Aichholzer", substring = true).assertDoesNotExist()
+        onNodeWithText("Found in: Aichholzer", substring = true).assertDoesNotExist()
         onNodeWithText("n5-all (5)").performClick()
         onNodeWithTag("example-info").assertIsDisplayed()
-        onNodeWithText("Paper: Aichholzer", substring = true).assertIsDisplayed()
-        onNodeWithText("Data: Balogh, Lidický, Salazar", substring = true).assertIsDisplayed()
+        // description and sources behind the i
+        onNodeWithText("Up to relabeling and mirroring.").assertDoesNotExist()
+        onNodeWithTag("info-example").performClick()
+        onNodeWithText("Up to relabeling and mirroring.").assertIsDisplayed()
+        onNodeWithText("Found in: Aichholzer", substring = true).assertIsDisplayed()
+        onNodeWithText("Data: rotsys-sat rotsys.py 5 -a -lex").assertIsDisplayed()
+        onNodeWithTag("info-example").performClick()
+        waitForIdle()
         // collapsing the group clears the selection, Load is disabled again
         onNodeWithText("All drawings of small K_n").performClick()
         assertNull(s.examples.selected)
@@ -211,16 +318,18 @@ class AppUiTest {
         onNodeWithText("Load").performClick()
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 5 && s.currentDrawing != null }
         assertEquals(5, s.rsSet.size)
-        onNodeWithText("5 rotation systems loaded").assertIsDisplayed()
-        onNodeWithText("OK").performClick()
+        onNodeWithTag("notice-text").assertTextEquals(setsNotice(5))
         // SAT framework examples > Empty triangles > n8-unlucky, with its own papers
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples...").performClick()
         onNodeWithText("SAT framework examples").performClick()
         onNodeWithText("Empty triangles").performScrollTo().performClick()
-        onNodeWithText("Paper: Bergold, Felsner", substring = true).assertDoesNotExist()
+        onNodeWithText("Found in: Bergold, Felsner", substring = true).assertDoesNotExist()
         onNodeWithText("n8-unlucky").performScrollTo().performClick()
-        onNodeWithText("Paper: Bergold, Felsner", substring = true).assertExists()
+        onNodeWithTag("info-example").performClick()
+        onNodeWithText("Found in: Bergold, Felsner", substring = true).assertExists()
+        onNodeWithTag("info-example").performClick()
+        waitForIdle()
         onNodeWithText("Load").performClick()
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 8 && s.currentDrawing != null }
         assertEquals(Examples.byName("n8-unlucky")!!.rotationSystem(0), s.rs)

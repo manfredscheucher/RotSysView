@@ -3,6 +3,51 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-05: Less text, no pointless dialogs, examples by name
+
+Request (Manfred's UX feedback for PoCoView/ArrView, applied here via the coordinator):
+1. Examples: groups by name only, no subtitle lines; no nesting of a single node; what is there
+   first, links to databases/websites not in Examples but in Help > Further reading (one line per
+   link); the most basic family first.
+2. Choosing a family/example or changing its n/member computes nothing; only Load generates.
+3. Much less text in help/info/descriptions, no theory paragraphs.
+4. Purely informational popups become a slim non-modal notice bar above the canvas with close (x)
+   and "Don't show again" (stored); dialogs only for data loss or real decisions.
+5. Every number input is the compact ktoy pattern (small label, −/+ buttons, low bordered field as
+   high as the buttons, width of the longest value, local edit buffer, range checked).
+6. Every dialog/panel/list shows the essentials first; expert information (background, sources,
+   theory, paper links) behind one uniform circled "i" (`InfoRow`, look of ArrView's `Info.kt`; by the
+   coordinator's UI_CONVENTIONS.md a click expands the text inline below, never a modal dialog).
+7. UI conventions: a disabled menu entry says why in parentheses.
+
+Decisions:
+- Examples tree: Families (Perfect convex C_n first, then T_n) is the first top-level node (was
+  inside SAT framework examples). Database has one group only, so "All drawings of small K_n" is
+  shown at top level in its place; a group with one set (No large crossing family) is that set's
+  leaf. Supergroup and group descriptions are gone from index.json and the model; the feedback box
+  moved to the bottom. There is no "More examples" entry in RotSysView (nothing to move).
+- Links: interpretation of "databases/websites": OEIS A276110, Lidický's data page and the
+  rotsys-sat examples on GitHub left the set files and are now Help > Further reading. Papers stay
+  as the sources of the sets (spec 2026-11-26) but behind the "i" of the selected set, together with
+  its description and the "Data: ..." line. Visible: "n = .., k rotation systems" and the member chooser.
+- Trivial set descriptions ("All 2 drawings of K_4.") became "Up to relabeling and mirroring.";
+  the -aecsub ones were shortened. Done by `scripts/probe/trim_example_texts.py` (one-off).
+- Nothing was computed on selection before either; regression test
+  `AppUiTest.choosingInTheExamplesComputesNothing` (counters `ExampleFamily.generations`,
+  `ExampleSet.decodedCount`; Load decodes/generates exactly the chosen one).
+- Dialog audit: the "N rotation systems loaded" dialog is now the notice bar (ArrView's NoticeBar
+  look; ArrView's is not committed yet, its text pattern is used). Loading a single system clears a
+  stale notice. Kept as dialogs: Save changes? (data loss), Error (a failed action), Save file
+  (format choice), Import/Export/Examples/Help/About (opened on purpose), Welcome (kept as in
+  ArrView/PoCoView, with its Examples button; text cut to two sentences).
+- Help: General/Visualization/Widgets/Formats cut to what a user needs; the flip definition, the
+  Layout note and the convexity source moved behind "i" buttons (Flips widget, Settings > Layout,
+  Properties > Classes); Import shows one line and its formats behind an "i".
+- Disabled menu entries: "Export SVG... (no drawing)", "Undo (nothing to undo)", "Redo (nothing to redo)".
+- Sources behind the "i" read "Found in: <authors>: <title>".
+- Number inputs: CompactNumberField already was the ktoy port (family n, member, Max. iterations,
+  eps); Max. widgets (was a label with text −/+) uses it now too, range 1..5.
+
 ## 2026-11-30: No Greek letters, American spelling, parentheses by judgment
 
 Request (Manfred, via pocoview-06, for all apps): no Greek symbols in the UI, write the word (the

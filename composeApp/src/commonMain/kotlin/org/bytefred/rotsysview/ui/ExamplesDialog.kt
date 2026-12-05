@@ -67,7 +67,7 @@ class ExamplesState {
         else {
             expanded.remove(key)
             if (selected?.let { key in treeKeys(it) } == true) selected = null
-            if (family?.let { key in treeKeys(it) } == true) family = null
+            if (key == FAMILIES_KEY) family = null
         }
     }
 }
@@ -75,19 +75,21 @@ class ExamplesState {
 /** The keys of the tree nodes that hold [set]: collapsing one of them hides it. */
 private fun treeKeys(set: ExampleSet): List<String> = listOf(treeKey(set.group.supergroup), treeKey(set.group))
 
-private fun treeKeys(f: ExampleFamily): List<String> = Examples.supergroup(f.supergroupId).let { listOf(treeKey(it), familiesKey(it)) }
-
-/** The tree keys, as ArrView's and PoCoView's: "SG/<supergroup>", "G/<supergroup>/<group>" (also for the families). */
+/** The tree keys, as ArrView's and PoCoView's: "SG/<supergroup>", "G/<supergroup>/<group>", [FAMILIES_KEY]. */
 internal fun treeKey(sg: ExampleSupergroup): String = "SG/${sg.id}"
 
 internal fun treeKey(group: ExampleGroup): String = "G/${group.supergroup.id}/${group.id}"
 
-internal fun familiesKey(sg: ExampleSupergroup): String = "G/${sg.id}/families"
+/** The tree key of the families. */
+internal const val FAMILIES_KEY = "Families"
 
 /**
- * The bundled examples ([Examples]) as a tree: supergroups, their groups, each set a leaf. The
- * selected set shows its description, size and, for a list, a chooser for the member. Load replaces the rotation system with
- * it (after "Save changes?", [AppState.leave]). The data is compiled in, so nothing has to load.
+ * The bundled examples ([Examples]) as a tree, by name only: the generated families first, then the
+ * supergroups with their groups and sets. No pointless nesting: a supergroup with one group shows
+ * that group in its place, a group with one set shows that set. The selected entry shows its
+ * parameters, its description and sources behind an [InfoRow]; choosing it or its n / member computes nothing, only Load
+ * generates or decodes it and replaces the rotation system (after "Save changes?", [AppState.leave]).
+ * The feedback box is last.
  */
 @Composable
 fun ExamplesDialog(state: AppState, close: () -> Unit) {
@@ -106,6 +108,29 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
         // the whole set, shown at member i (< > steps through it)
         state.leave { state.loadSet(set.name, RsSet(set.size, set::rotationSystem), i); close() }
     }
+    @Composable
+    fun setLeaf(set: ExampleSet, depth: Int) {
+        TreeLeaf(leafLabel(set), depth, ex.selected == set) {
+            // the same leaf again keeps its (maybe invalid) number field
+            if (ex.selected != set) indexError = false
+            ex.selected = set
+            ex.family = null
+        }
+        if (ex.selected == set) key(set.name) {
+            ExampleDetails(state, set, ex.indexOf(set), depth) { i ->
+                if (i != null) ex.index[set.name] = i
+                indexError = i == null
+            }
+        }
+    }
+    @Composable
+    fun group(group: ExampleGroup, depth: Int) {
+        val sets = Examples.inGroup(group)
+        sets.singleOrNull()?.let { setLeaf(it, depth); return }
+        TreeHeader(group.title, depth, treeKey(group) in open, top = depth == 0) { ex.toggle(treeKey(group)) }
+        HorizontalDivider(Modifier.padding(start = INDENT * depth))
+        if (treeKey(group) in open) for (set in sets) setLeaf(set, depth + 1)
+    }
     BigDialog(
         "Examples",
         onDismiss = close,
@@ -115,52 +140,28 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
         },
     ) {
         ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
-            FeedbackBox("Know a rotation system that belongs here, or have general feedback?")
-            Spacer(Modifier.height(4.dp))
-            // two levels: the supergroups (Database, SAT framework), then their groups; an open node
-            // starts with what it is. The generated families (with n) are a supergroup's first group.
-            for (sg in Examples.supergroups) {
-                TreeHeader(sg.title, 0, treeKey(sg) in open, top = true) { ex.toggle(treeKey(sg)) }
-                HorizontalDivider()
-                if (treeKey(sg) !in open) continue
-                SupergroupIntro(sg)
-                val families = Examples.familiesIn(sg)
-                if (families.isNotEmpty()) {
-                    TreeHeader(FAMILIES, 1, familiesKey(sg) in open) { ex.toggle(familiesKey(sg)) }
-                    HorizontalDivider(Modifier.padding(start = INDENT))
-                    if (familiesKey(sg) in open) for (f in families) {
-                        TreeLeaf(f.title, 2, ex.family == f) {
-                            if (ex.family != f) indexError = false
-                            ex.family = f
-                            ex.selected = null
-                        }
-                        if (ex.family == f) FamilyDetails(state, f, ex.nOf(f)) { n ->
-                            if (n != null) ex.familyN[f] = n
-                            indexError = n == null
-                        }
-                    }
+            TreeHeader(FAMILIES_KEY, 0, FAMILIES_KEY in open, top = true) { ex.toggle(FAMILIES_KEY) }
+            HorizontalDivider()
+            if (FAMILIES_KEY in open) for (f in ExampleFamily.entries) {
+                TreeLeaf(f.title, 1, ex.family == f) {
+                    if (ex.family != f) indexError = false
+                    ex.family = f
+                    ex.selected = null
                 }
-                for (group in Examples.groupsIn(sg)) {
-                    TreeHeader(group.title, 1, treeKey(group) in open) { ex.toggle(treeKey(group)) }
-                    HorizontalDivider(Modifier.padding(start = INDENT))
-                    if (treeKey(group) !in open) continue
-                    GroupIntro(group)
-                    for (set in Examples.inGroup(group)) {
-                        TreeLeaf(leafLabel(set), 2, ex.selected == set) {
-                            // the same leaf again keeps its (maybe invalid) number field
-                            if (ex.selected != set) indexError = false
-                            ex.selected = set
-                            ex.family = null
-                        }
-                        if (ex.selected == set) key(set.name) {
-                            ExampleDetails(state, set, ex.indexOf(set), 2) { i ->
-                                if (i != null) ex.index[set.name] = i
-                                indexError = i == null
-                            }
-                        }
-                    }
+                if (ex.family == f) FamilyDetails(state, f, ex.nOf(f)) { n ->
+                    if (n != null) ex.familyN[f] = n
+                    indexError = n == null
                 }
             }
+            for (sg in Examples.supergroups) {
+                val groups = Examples.groupsIn(sg)
+                groups.singleOrNull()?.let { group(it, 0); continue }
+                TreeHeader(sg.title, 0, treeKey(sg) in open, top = true) { ex.toggle(treeKey(sg)) }
+                HorizontalDivider()
+                if (treeKey(sg) in open) for (g in groups) group(g, 1)
+            }
+            Spacer(Modifier.height(12.dp))
+            FeedbackBox("Know a rotation system that belongs here, or have general feedback?")
         }
     }
 }
@@ -168,41 +169,13 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
 /** The text of a leaf: the label and, for a list, how many rotation systems it has. */
 internal fun leafLabel(set: ExampleSet): String = if (set.size == 1) set.label else "${set.label} (${set.size})"
 
-/** The description and links of an open supergroup, above its groups. */
-@Composable
-private fun SupergroupIntro(sg: ExampleSupergroup) {
-    Column(
-        Modifier.padding(start = INDENT + 8.dp, bottom = 4.dp).testTag("supergroup-info"),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        sg.description?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        for (l in sg.links.distinctBy { it.url }) LinkText(l.title, l.url, MaterialTheme.typography.labelSmall)
-    }
-}
-
-/** The description and links of an open group, above its sets; its links are left out only if their URLs are exactly the supergroup's. */
-@Composable
-private fun GroupIntro(group: ExampleGroup) {
-    Column(
-        Modifier.padding(start = INDENT * 2 + 8.dp, bottom = 4.dp).testTag("group-info"),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        group.description?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        val own = group.links.map { it.url }.distinct()
-        if (own != group.supergroup.links.map { it.url }.distinct()) {
-            for (l in group.links.distinctBy { it.url }) LinkText(l.title, l.url, MaterialTheme.typography.labelSmall)
-        }
-    }
-}
-
-/** The details of the selected family: its n (typed or with − and +), description and paper. [onN] gets null while n is invalid. */
+/** The details of the selected family: its n (typed or with − and +) and an [InfoRow] (description, paper). [onN] gets null while n is invalid. */
 @Composable
 private fun FamilyDetails(state: AppState, f: ExampleFamily, n: Int, onN: (Int?) -> Unit) {
     Column(
-        Modifier.padding(start = INDENT * 2 + 48.dp, bottom = 8.dp).testTag("family-info"),
+        Modifier.padding(start = INDENT + 48.dp, bottom = 8.dp).testTag("family-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(f.description, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("n =", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
             CompactNumberField(
@@ -211,13 +184,12 @@ private fun FamilyDetails(state: AppState, f: ExampleFamily, n: Int, onN: (Int?)
                 Steppers({ onN(n - 1) }, n > f.minN, { onN(n + 1) }, n < f.maxN),
             ) { k -> onN(k) }
         }
-        LinkText(f.link.title, f.link.url, MaterialTheme.typography.labelSmall)
-        Text("Generated (rotsys-sat rotsys.py)", style = MaterialTheme.typography.labelSmall)
+        InfoRow("family", { Text(f.description, style = MaterialTheme.typography.bodySmall) }) {
+            LinkText("Found in: " + f.link.title.removePrefix("Paper: "), f.link.url, MaterialTheme.typography.bodySmall)
+            Text("Generated (rotsys-sat rotsys.py)", style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
-
-/** The top node of the families. */
-private const val FAMILIES = "Families"
 
 /** The n a family starts with. */
 private const val DEFAULT_FAMILY_N = 6
@@ -285,10 +257,9 @@ private fun TreeLeaf(name: String, depth: Int, selected: Boolean, onSelect: () -
 }
 
 /**
- * The info of the selected set, as PoCoView's: description, n and the number of rotation systems (for a
- * list the member number, typed or with − and +) and where its data is from (the paper is the
- * group's). [onIndex] gets the 0-based member, or null while the typed number is
- * invalid.
+ * The info of the selected set: n and the number of rotation systems with an [InfoRow] (its
+ * description, papers and where its data is from), for a list the member number, typed or with − and
+ * +. [onIndex] gets the 0-based member, or null while the typed number is invalid.
  */
 @Composable
 private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, depth: Int, onIndex: (Int?) -> Unit) {
@@ -296,11 +267,17 @@ private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, depth: 
         Modifier.padding(start = INDENT * depth + 48.dp, bottom = 8.dp).testTag("example-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (set.description.isNotEmpty()) Text(set.description, style = MaterialTheme.typography.bodySmall)
-        Text(
-            "n = ${set.n}, " + if (set.size == 1) "1 rotation system" else "${set.size} rotation systems",
-            style = MaterialTheme.typography.bodySmall,
-        )
+        // what it shows and where it is from: expert information behind the i
+        InfoRow("example", {
+            Text(
+                "n = ${set.n}, " + if (set.size == 1) "1 rotation system" else "${set.size} rotation systems",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }) {
+            if (set.description.isNotEmpty()) Text(set.description, style = MaterialTheme.typography.bodySmall)
+            for (l in set.links.distinctBy { it.url }) LinkText("Found in: " + l.title.removePrefix("Paper: "), l.url, MaterialTheme.typography.bodySmall)
+            Text(set.source?.let { "Data: $it" } ?: "Computed", style = MaterialTheme.typography.bodySmall)
+        }
         if (set.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CompactNumberField(
                 state, (index + 1).toString(), { it.toIntOrNull()?.takeIf { i -> i in 1..set.size } },
@@ -309,11 +286,5 @@ private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, depth: 
             ) { i -> onIndex(i?.minus(1)) }
             Text("of ${set.size}", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
         }
-        val shown = (set.group.links + set.group.supergroup.links).map { it.url }.toSet()
-        for (l in set.links.filter { it.url !in shown }.distinctBy { it.url }) LinkText(l.title, l.url, MaterialTheme.typography.labelSmall)
-        Text(
-            set.source?.let { "Data: $it" } ?: "Computed",
-            style = MaterialTheme.typography.labelSmall,
-        )
     }
 }

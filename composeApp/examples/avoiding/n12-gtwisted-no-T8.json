@@ -5,8 +5,7 @@
   "label": "n12-gtwisted-no-T8",
   "description": "Generalized twisted without T_8: N_gt(T8) > 12 (Section 5.5).",
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/unavoidable/n12_GT_noT8.json0",
   "rotation_systems": [

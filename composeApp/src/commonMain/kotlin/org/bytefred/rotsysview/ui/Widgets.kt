@@ -29,7 +29,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -116,7 +115,7 @@ private fun PropertiesWidget(state: AppState) {
     ValueRow("natural labeling", yesNo(rs.isNatural))
     val (lex, _) = remember(rs) { rs.lexmin() }
     ValueRow("lex-min labeling", yesNo(lex == rs))
-    Heading("Classes")
+    InfoRow("classes", CLASSES_INFO) { Heading("Classes") }
     ValueRow("convex", yesNo(remember(rs) { rs.isConvex }))
     ValueRow("h-convex", yesNo(remember(rs) { rs.isHConvex }))
     ValueRow("generalized twisted", yesNo(remember(rs) { rs.isGeneralizedTwisted }))
@@ -242,12 +241,9 @@ private fun FlipsWidget(state: AppState) {
     }
     val flips = state.flips
     val candidates = remember(rs) { rs.flipCandidates().size }
-    Text(
-        "A flip (a, b, c) needs c right after b in the rotation of a and a right after c in the rotation of b; " +
-            "it swaps them. Only flips that give a drawable rotation system are listed.",
-        style = MaterialTheme.typography.bodySmall,
-    )
-    Text("possible flips (${flips.size}): ", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flip-count"))
+    InfoRow("flips", FLIP_INFO) {
+        Text("possible flips (${flips.size}): ", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("flip-count"))
+    }
     FlowRow(Modifier.testTag("flip-list")) {
         if (flips.isEmpty()) Text("none", style = MaterialTheme.typography.bodyMedium)
         for ((k, f) in flips.withIndex()) key(f) {
@@ -321,16 +317,19 @@ private fun SettingsWidget(state: AppState) {
 
     Spacer(Modifier.height(12.dp))
     Text("Widgets", style = MaterialTheme.typography.titleSmall)
-    // PoCoView's Max. widgets row
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Max. widgets: ${state.maxColumns}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = { state.changeMaxColumns(state.maxColumns - 1) }, enabled = state.maxColumns > 1, modifier = Modifier.testTag("max-widgets-minus")) { Text("-") }
-        TextButton(onClick = { state.changeMaxColumns(state.maxColumns + 1) }, enabled = state.maxColumns < Widget.entries.size, modifier = Modifier.testTag("max-widgets-plus")) { Text("+") }
+    val widgets = 1..Widget.entries.size
+    SettingRow("Max. widgets") {
+        CompactNumberField(
+            state, state.maxColumns.toString(), { it.toIntOrNull()?.takeIf { k -> k in widgets } }, "1 to ${widgets.last}", 1, "max-widgets",
+            Steppers(
+                { state.changeMaxColumns(state.maxColumns - 1) }, state.maxColumns > widgets.first,
+                { state.changeMaxColumns(state.maxColumns + 1) }, state.maxColumns < widgets.last,
+            ),
+        ) { k -> if (k != null) state.changeMaxColumns(k) }
     }
 
     Spacer(Modifier.height(12.dp))
-    Text("Layout", style = MaterialTheme.typography.titleSmall)
-    Text(LAYOUT_NOTE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    InfoRow("layout", LAYOUT_INFO) { Text("Layout", style = MaterialTheme.typography.titleSmall) }
     Text("Planarization", style = MaterialTheme.typography.bodyMedium)
     SelectField(null, state.method.label, PlanarizationMethod.entries, { it.label }, Modifier.fillMaxWidth().testTag("planarization")) {
         state.changeMethod(it)
@@ -363,8 +362,14 @@ private fun SettingRow(label: String, control: @Composable () -> Unit) {
 
 private const val ITERATION_CHARS = 6
 
-internal const val LAYOUT_NOTE = "Parameters of the drawing only (iterated Tutte embedding of the planarization); " +
+internal const val LAYOUT_INFO = "Parameters of the drawing only (iterated Tutte embedding of the planarization); " +
     "they do not change the rotation system. The style sets the iterations (draw2: 100, rotsys_draw: 20)."
+
+internal const val FLIP_INFO = "A flip (a, b, c) needs c right after b in the rotation of a and a right after c in the " +
+    "rotation of b; it swaps them. Only flips that give a drawable rotation system are listed."
+
+internal const val CLASSES_INFO = "Tested with the forbidden configurations of rotsys-sat (Bergold, Scheucher: " +
+    "Investigating Simple Drawings of K_n using SAT, in About > Literature)."
 
 /** [v] with one decimal, the same on the JVM and the web (where 3.0 prints as "3"). */
 internal fun oneDecimal(v: Float): String {

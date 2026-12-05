@@ -5,8 +5,7 @@
   "label": "n10-unlucky",
   "description": "Another drawing without a lucky vertex; it contains n8-unlucky (Section 4.3).",
   "links": [
-    {"title": "Paper: Bergold, Felsner, Reddy, Scheucher: Using SAT to study plane Hamiltonian substructures in simple drawings", "url": "https://arxiv.org/abs/2305.09432"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Paper: Bergold, Felsner, Reddy, Scheucher: Using SAT to study plane Hamiltonian substructures in simple drawings", "url": "https://arxiv.org/abs/2305.09432"}
   ],
   "source": "rotsys-sat examples/empty_triangles/n10unlucky.json0",
   "rotation_systems": [

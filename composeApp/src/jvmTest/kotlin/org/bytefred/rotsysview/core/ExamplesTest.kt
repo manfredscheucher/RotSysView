@@ -33,13 +33,10 @@ class ExamplesTest {
             listOf("convexity", "all-edges-crossed", "crossing-families", "avoiding", "empty-triangles", "plane-hc"),
             Examples.groupsIn(sat).map { it.id },
         )
-        assertEquals(ExampleFamily.entries, Examples.familiesIn(sat))
-        assertTrue(Examples.familiesIn(db).isEmpty())
         assertEquals((4..7).map { "n$it-all" }, Examples.inGroup(Examples.group("all")).map { it.name })
         assertEquals(listOf(2, 5, 102, 11556), Examples.inGroup(Examples.group("all")).map { it.size })
-        // the sources are on the sets (Manfred), not on the groups and supergroups
-        for (g in Examples.groups) assertTrue(g.links.isEmpty() && g.supergroup.links.isEmpty(), g.id)
-        for (set in Examples.sets) assertTrue(set.links.isNotEmpty(), set.name)
+        // the sets link papers only; databases and websites are in Help > Further reading
+        for (set in Examples.sets) for (l in set.links) assertTrue(l.title.startsWith("Paper: "), "${set.name}: ${l.title}")
     }
 
     @Test

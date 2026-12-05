@@ -68,6 +68,9 @@ enum class LayoutMode { AUTO, PORTRAIT, LANDSCAPE }
  */
 class StatusMessage(val text: String, val transient: Boolean)
 
+/** A one-line notice in the bar above the canvas ([NoticeBar]); [turnOff] is its "Don't show again". */
+class Notice(val text: String, val turnOff: () -> Unit)
+
 /** The rotation systems of a loaded file or example set (PoCoView's sets), decoded when first shown. */
 class RsSet(val size: Int, private val member: (Int) -> RotationSystem) {
     private val decoded = HashMap<Int, RotationSystem>()
@@ -532,12 +535,22 @@ class AppState(
 
     fun load(name: String, rs: RotationSystem) = loadSet(name, RsSet.of(listOf(rs)))
 
-    /** The number of rotation systems just loaded, for the sets notice (null: none to show). */
-    var loadedSetsNotice by mutableStateOf<Int?>(null)
+    /** The notice shown above the canvas (after a load of several rotation systems), or null. */
+    var notice by mutableStateOf<Notice?>(null)
+        private set
+
+    /** Closes the notice; [dontShowAgain] turns that kind of notice off (stored). */
+    fun closeNotice(dontShowAgain: Boolean = false) {
+        if (dontShowAgain) notice?.turnOff?.invoke()
+        notice = null
+    }
 
     fun loadSet(name: String, set: RsSet, start: Int = 0) {
         require(start in 0 until set.size) { "no member ${start + 1} in ${set.size}" }
-        loadedSetsNotice = set.size.takeIf { it > 1 }
+        // a notice about the previous load is stale now
+        notice = if (set.size > 1 && loadPref(SETS_NOTICE_PREF) != "off") {
+            Notice(setsNotice(set.size)) { savePref(SETS_NOTICE_PREF, "off") }
+        } else null
         undoStack.addLast(snapshot())
         redoStack.clear()
         updateUndoFlags()

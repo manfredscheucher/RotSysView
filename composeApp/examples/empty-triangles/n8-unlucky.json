@@ -6,8 +6,7 @@
   "description": "The only drawing on at most 9 vertices without a lucky vertex (Section 4.3); 2n−4 = 12 empty triangles.",
   "links": [
     {"title": "Paper: Bergold, Felsner, Reddy, Scheucher: Using SAT to study plane Hamiltonian substructures in simple drawings", "url": "https://arxiv.org/abs/2305.09432"},
-    {"title": "Paper: Aichholzer, Hackl, Pilz, Ramos, Sacristán, Vogtenhuber: Empty triangles in good drawings of the complete graph", "url": "https://link.springer.com/article/10.1007/s00373-015-1550-5"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Paper: Aichholzer, Hackl, Pilz, Ramos, Sacristán, Vogtenhuber: Empty triangles in good drawings of the complete graph", "url": "https://link.springer.com/article/10.1007/s00373-015-1550-5"}
   ],
   "source": "rotsys-sat examples/empty_triangles/n8unlucky.json0",
   "rotation_systems": [

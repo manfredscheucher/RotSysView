@@ -5,8 +5,7 @@
   "label": "n16-no-C5-T6",
   "description": "Neither C_5 nor T_6: N_s(C5, T6) > 16 (Section 5.5).",
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/unavoidable/n16_no_C5_T6.json0",
   "rotation_systems": [

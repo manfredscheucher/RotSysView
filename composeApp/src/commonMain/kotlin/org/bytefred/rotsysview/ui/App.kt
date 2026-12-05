@@ -96,8 +96,10 @@ fun App(
                         LayoutMode.PORTRAIT -> false
                         LayoutMode.AUTO -> maxWidth >= WIDE_MIN
                     }
-                    val canvas = @Composable { m: Modifier ->
-                        Box(m.focusRequester(focus).focusable()) {
+                    val canvas = @Composable { m: Modifier -> Column(m) {
+                        // information without a dialog: a slim bar above the canvas (ArrView's)
+                        state.notice?.let { NoticeBar(it.text, onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) }) }
+                        Box(Modifier.fillMaxWidth().weight(1f).focusRequester(focus).focusable()) {
                             // the canvas is composed inside BoxWithConstraints (subcomposition),
                             // so request the initial focus from here, once it is attached
                             // (again after a widget was opened or closed, and after a load or a set
@@ -108,7 +110,7 @@ fun App(
                             }
                             RotSysCanvas(state, view, onInteract = { focus.requestFocus() })
                         }
-                    }
+                    } }
                     val column = @Composable { w: Widget, m: Modifier ->
                         Column(m.touches(state, w)) {
                             WidgetHeader(state, w)

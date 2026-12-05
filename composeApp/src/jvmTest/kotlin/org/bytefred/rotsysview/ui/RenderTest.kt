@@ -78,7 +78,7 @@ class RenderTest {
             s.loadSet(name, RsSet(set.size, set::rotationSystem), 0)
             // the sets notice once, then the drawing alone
             if (name == "n7-all") render(s, "sets-notice.png")
-            s.loadedSetsNotice = null
+            s.closeNotice()
             render(s, "$name.png")
             assertNotNull(s.currentDrawing, name)
         }
@@ -101,12 +101,11 @@ class RenderTest {
         for (d in listOf(DialogKind.WELCOME, DialogKind.EXAMPLES, DialogKind.ABOUT, DialogKind.IMPORT, DialogKind.EXPORT)) {
             render(state(), "dialog-${d.name.lowercase()}.png", dialog = d)
         }
-        // the examples tree with both supergroups open (doc/img/examples.png)
+        // the examples tree with every node open (doc/img/examples.png)
         val s = state()
-        for (sg in Examples.supergroups) s.examples.toggle(treeKey(sg))
+        for (key in listOf(FAMILIES_KEY, treeKey(Examples.group("all")), treeKey(Examples.supergroup("sat-framework")))) s.examples.toggle(key)
         render(s, "dialog-examples-tree.png", dialog = DialogKind.EXAMPLES)
-        // a group open with a selected set, and the families with one selected
-        for (key in listOf(treeKey(Examples.group("all")), familiesKey(Examples.supergroup("sat-framework")))) s.examples.toggle(key)
+        // a selected set
         s.examples.selected = Examples.byName("n6-all")
         render(s, "dialog-examples-selected.png", dialog = DialogKind.EXAMPLES)
         for (p in HelpPage.entries) {

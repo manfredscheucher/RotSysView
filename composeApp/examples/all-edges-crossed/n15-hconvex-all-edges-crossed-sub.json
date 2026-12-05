@@ -3,10 +3,9 @@
   "n": 15,
   "group": "Every edge crossed",
   "label": "n15-hconvex-all-edges-crossed-sub",
-  "description": "Computed with -aecsub (all edges crossed also in subdrawings, by the option's help); not in the paper.",
+  "description": "Every edge crossed also in subdrawings (rotsys-sat -aecsub); not in the paper.",
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/all_edges_crossing/n15_hc_aec_sub.json0",
   "rotation_systems": [
