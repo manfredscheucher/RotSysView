@@ -3,6 +3,29 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-06: Decisions on the open points, welcome notice, check needed
+
+Decisions (Manfred, and the coordinator for points 3 to 7):
+1. Convexity filters: convex and h-convex only.
+2. All example files stay; the ones not in a paper (n11-noT5-HC-plus-star, the 75 / 92 empty-triangle
+   files, n20-hconvex-no-C6) get a one-line description from their computed properties only, and
+   their labels say only n (the file names' claims are gone from the visible text).
+3. The database/website links (OEIS A276110, Lidický's data, rotsys-sat on GitHub) are back on their
+   sets as of the 2026-11-26 spec, behind the "i" under their own titles ("OEIS ...", "Data: ..."); a
+   paper reads "Found in: ...". Help > Further reading stays. (`scripts/probe/restore_data_links.py`)
+4. The N_gt / N_s / N_hcv bounds moved from the visible descriptions to a `"note"` behind the "i"
+   (only those four descriptions changed; the others are as before).
+5. Welcome is now a notice bar (ksat-chess's NoticeBar ported: AnnotatedString text, drawn close,
+   buttons below the text on narrow screens) with the links "Feedback" (mail) and "Source" (the repo),
+   pref key `welcome` unchanged. The sets notice uses the same bar. Error stays a dialog.
+6. Heading "Without C_k or T_k" is now "Avoiding C_k and T_k" (check needed): every example avoids a
+   C_k and a T_k (chosen with a reviewer; "or" read as "at least one").
+7. Filtering inside a loaded set: not now.
+- UI convention 7: `ui/CheckNeeded.kt` (small amber "check needed" tag, a click says "Not yet reviewed
+  by the author"), `"checkNeeded": true` in index.json groups and example files, doc/CHECK_NEEDED.md.
+  Marked only what is still open (Manfred looked over the rest): the heading of 6 and the four
+  descriptions of 2. `AppUiTest.checkNeededMarksTheOpenItems`, `ExamplesTest.groupsByProperty`.
+
 ## 2026-12-05: Examples by property, tags and filter
 
 Requests (Manfred via the coordinator): group the examples by the property they show or obstruct,
@@ -46,14 +69,9 @@ Decisions:
   crossing-maximal of 11556), yielding every 64 members for the web.
 - Open for Manfred (from the review): the N_gt / N_s / N_hcv bounds stay in the visible descriptions;
   n11-noT5-HC-plus-star and the 75 / 92 empty-triangle files are "not in a paper" and their point is
-  not stated; n20-hconvex-no-C6 is implied by n21; "Without C_k or T_k" for drawings avoiding both.
-- Not done, needs Manfred: the third convexity class. His pyrslib `ConvexityTest.py` has
-  `test_fconvex` ("f-convex", 4 obstructions on 7 and 52 on 8 vertices, its script says "necessary
-  conditions, not sure if sufficient yet"); 2403.12898 defines f-convex (face convex). "cell-convex"
-  / "c-convex" appears in none of his programs or the three papers. rotsys-sat itself is not checked
-  out under ~/github. Also open: Welcome and Error stay dialogs (Welcome as in the sister apps,
-  Error is a failed action); a filter inside a loaded set (step only through convex members of the
-  current set) is not built, only the filtered Load of a list.
+  not stated; n20-hconvex-no-C6 is implied by n21; "Without C_k or T_k" for drawings avoiding both
+  (all decided 2026-12-06).
+- Open points of this entry are decided in the next one (2026-12-06).
 
 ## 2026-12-05: Less text, no pointless dialogs, examples by name
 

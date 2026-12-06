@@ -78,13 +78,10 @@ private fun KeyLine(key: String, action: String) {
 /** [eps] as typed and shown: `1e-8`, not `1.0E-8` (the JVM's toString). */
 fun epsText(eps: Double): String = eps.toString().replace("E", "e").replace(".0e", "e")
 
-/** What rotation systems are (Welcome dialog and the first Help paragraph). */
+/** What rotation systems are (the first Help paragraph). */
 internal const val ROTSYS_INTRO = "RotSysView shows rotation systems of complete graphs K_n: the counterclockwise " +
     "order of the edges at each vertex. A drawable rotation system determines which edges cross; RotSysView " +
     "draws a simple drawing of K_n with it, in which every two edges meet at most once."
-
-/** The Welcome dialog's text. */
-internal const val WELCOME_TEXT = "$ROTSYS_INTRO Load an example and change it by flips: click a light yellow face."
 
 private val GENERAL_TEXT = listOf(
     ROTSYS_INTRO,

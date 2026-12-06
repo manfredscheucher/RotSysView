@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 
 /** Landscape (side panel) needs at least this width in AUTO layout mode. */
@@ -51,7 +52,8 @@ private const val WIDE_CANVAS_WEIGHT = 2f
 
 /**
  * The whole app: menu bar, toolbar, the canvas and the widget columns next to it or below it.
- * [initialDialog]: the dialog shown at start (default: Welcome, unless it was turned off).
+ * [initialDialog]: the dialog shown at start (default: none; then the welcome notice shows unless
+ * it was turned off).
  * [closeRequests] counts the desktop window's close requests (and Cmd+Q): each one asks "Save
  * changes?" if there are unsaved changes, then calls [onClose].
  */
@@ -80,12 +82,14 @@ fun App(
         // they are ignored while a text field has focus or a menu is open (Escape closes the menu),
         // except Ctrl+O and Ctrl+S (else the browser would open or save the page)
         var dialog by remember {
-            mutableStateOf(initialDialog ?: if (loadPref(WELCOME_PREF) == "off") DialogKind.NONE else DialogKind.WELCOME)
+            mutableStateOf(initialDialog ?: DialogKind.NONE)
         }
+        // the start notice (until 2026-12-05 the Welcome dialog), as ksat-chess's
+        var showWelcome by remember { mutableStateOf(initialDialog == null && loadPref(WELCOME_PREF) != "off") }
         val opener = rememberFileOpener(onError = { state.error = it }) { name, bytes -> state.open(name, bytes) }
         val files = FileKeys(open = { state.leave { opener() } }, save = { dialog = DialogKind.SAVE })
         Surface(Modifier.fillMaxSize().onKeyEvent { closeMenuOnEscape(it, state) || handleFileKey(it, state, files) || state.shortcutsActive && handleKey(it, state, view) }) {
-            Dialogs(state, dialog, open = { dialog = it }) { dialog = DialogKind.NONE }
+            Dialogs(state, dialog) { dialog = DialogKind.NONE }
             Column(Modifier.fillMaxSize()) {
                 MenuBar(state, view, files.open) { dialog = it }
                 ToolBar(state)
@@ -98,7 +102,15 @@ fun App(
                     }
                     val canvas = @Composable { m: Modifier -> Column(m) {
                         // information without a dialog: a slim bar above the canvas (ArrView's)
-                        state.notice?.let { NoticeBar(it.text, onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) }) }
+                        // one bar at a time: a sets notice replaces the welcome until it is closed
+                        if (showWelcome && state.notice == null) NoticeBar(
+                            welcomeNotice(), onClose = { showWelcome = false },
+                            onDontShowAgain = { savePref(WELCOME_PREF, "off"); showWelcome = false },
+                            tag = "welcome",
+                        )
+                        state.notice?.let {
+                            NoticeBar(AnnotatedString(it.text), onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) })
+                        }
                         Box(Modifier.fillMaxWidth().weight(1f).focusRequester(focus).focusable()) {
                             // the canvas is composed inside BoxWithConstraints (subcomposition),
                             // so request the initial focus from here, once it is attached

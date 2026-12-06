@@ -157,7 +157,7 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
             for (group in Examples.groups) {
                 val sets = Examples.inGroup(group).filter(ex::shows)
                 if (sets.isEmpty()) continue
-                TreeHeader(group.title, 0, treeKey(group) in open, group.info, group.id) { ex.toggle(treeKey(group)) }
+                TreeHeader(group.title, 0, treeKey(group) in open, group.info, group.id, group.checkNeeded) { ex.toggle(treeKey(group)) }
                 HorizontalDivider()
                 if (treeKey(group) in open) for (set in sets) {
                     TreeLeaf(leafLabel(set, ex.filter.isNotEmpty()), set.properties.orEmpty(), 1, ex.selected == set) {
@@ -242,7 +242,15 @@ private val INDENT = 16.dp
  * and, if there is [info], an "i" that unfolds it (test tag `info-group-[tag]`).
  */
 @Composable
-private fun TreeHeader(label: String, depth: Int, open: Boolean, info: String? = null, tag: String = "", onToggle: () -> Unit) {
+private fun TreeHeader(
+    label: String,
+    depth: Int,
+    open: Boolean,
+    info: String? = null,
+    tag: String = "",
+    checkNeeded: Boolean = false,
+    onToggle: () -> Unit,
+) {
     val header = @Composable {
         Row(
             // without an "i", the whole width toggles
@@ -257,6 +265,7 @@ private fun TreeHeader(label: String, depth: Int, open: Boolean, info: String? =
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 8.dp),
             )
+            if (checkNeeded) CheckNeeded()
         }
     }
     if (info == null) header()
@@ -308,8 +317,8 @@ private fun TreeLeaf(name: String, properties: Set<ExampleProperty>, depth: Int,
 }
 
 /**
- * The info of the selected set: its description with an [InfoRow] (its papers and where its data
- * is from), for a list the member number, typed or with − and + (under a [filter] instead the note
+ * The info of the selected set: its description (with [CheckNeeded] if not yet approved) and an
+ * [InfoRow] (its note, papers, data pages and where its data is from), for a list the member number, typed or with − and + (under a [filter] instead the note
  * that Load keeps the matching members). [onIndex] gets the 0-based member, or null while the typed
  * number is invalid.
  */
@@ -325,8 +334,13 @@ private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, filter:
                 set.description.ifEmpty { if (set.size == 1) "1 rotation system" else "${set.size} rotation systems" },
                 style = MaterialTheme.typography.bodySmall,
             )
+            if (set.checkNeeded) CheckNeeded()
         }) {
-            for (l in set.links.distinctBy { it.url }) LinkText("Found in: " + l.title.removePrefix("Paper: "), l.url, MaterialTheme.typography.bodySmall)
+            set.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            // a paper: where it was found; OEIS and data pages under their own titles
+            for (l in set.links.distinctBy { it.url }) {
+                LinkText(if (l.title.startsWith("Paper: ")) "Found in: " + l.title.removePrefix("Paper: ") else l.title, l.url, MaterialTheme.typography.bodySmall)
+            }
             Text(set.source?.let { "Data: $it" } ?: "Computed", style = MaterialTheme.typography.bodySmall)
         }
         // under a filter, Load keeps the matching members (which they are is decided then)

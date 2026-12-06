@@ -11,8 +11,8 @@ the same, except where this manual says otherwise.
 ## What you can do
 
 - Load examples by what they show: the families C_n and T_n for any n you choose, all drawings of K_n
-  for n = 4 to 7 (up to relabeling and mirroring), drawings that are not convex or not h-convex, drawings where
-  every edge is crossed, drawings avoiding C_k and T_k, and more from the rotsys-sat repository.
+  for n = 4 to 7 (up to relabeling and mirroring), the obstructions to convexity and h-convexity, drawings
+  where every edge is crossed, drawings avoiding C_k and T_k, and more; filter them by property.
 - Paste and open rotation systems as rotation rows, JSON lines (as rotsys-sat prints them) or Lidický's
   data lines; save them as JSON or text; copy them.
 - Browse files and example sets that hold several rotation systems, one at a time.
@@ -59,9 +59,10 @@ the same, except where this manual says otherwise.
 
 RotSysView starts with the example set n6-all (all 102 drawings of K_6) at its first drawing.
 
-At the first start a Welcome dialog says what rotation systems are; Examples opens the examples, Start
-closes it, "Don't show again" turns it off. Errors (a file or text that cannot be read) open an Error
-dialog.
+At the start a slim notice bar above the canvas says where the examples are and how to flip, with the
+links Feedback and Source; x closes it, "Don't show again" turns it off. A small amber "check needed"
+marks content the author has not reviewed yet. Errors (a file or text that cannot be read) open an
+Error dialog.
 
 The web version needs WebGL. Without it, RotSysView shows a note to turn on hardware acceleration in
 the browser.
@@ -79,11 +80,11 @@ its properties as small tags; a group header's "i" says what the property is.
 - All drawings of small K_n: every simple drawing of K_n for n = 4 to 7 up to relabeling and
   mirroring, 2, 5, 102 and 11556 drawings.
 - Obstructions to convexity (Pi5,1oc = T_5 and Pi5,2oc), Obstruction to h-convexity (Pi6oh).
-- h-convex, every edge crossed; h-convex, no 4-crossing family; Without C_k or T_k; Empty triangles;
+- h-convex, every edge crossed; h-convex, no 4-crossing family; Avoiding C_k and T_k (check needed); Empty triangles;
   Plane Hamiltonian cycles.
 
-The selected entry shows its description; its "i" shows where it was found (papers) and where the
-bundled data is from. An entry with several rotation systems has a number field with `−` and `+` to
+The selected entry shows its description; its "i" shows details (bounds, sections), where it was found
+(papers), OEIS and data pages, and where the bundled data is from. An entry with several rotation systems has a number field with `−` and `+` to
 choose one ("1 of 102"; a number out of range disables Load). Load opens the whole set at the chosen
 member, so you can step through the others with `<` `>`; under a filter, Load keeps only the matching
 members. Choosing an entry, its n or member computes nothing; only Load does. Closing the group that
@@ -237,7 +238,7 @@ Examples choices.
   obstruction.
 - n below 4: "Cannot draw: n must be at least 4".
 - Routing gives up after 15 s ("routing found no planarization within 15 s"). This happens for some
-  of the large examples in Every edge crossed and Avoiding C_k and T_k.
+  of the large examples in h-convex, every edge crossed and Avoiding C_k and T_k.
 
 Help → Visualization explains the planarization, the Tutte iteration and the outer face.
 

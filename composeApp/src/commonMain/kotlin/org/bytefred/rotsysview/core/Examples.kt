@@ -1,6 +1,6 @@
 package org.bytefred.rotsysview.core
 
-/** A source of a set: a paper ("Paper: ..."); databases and websites are in Help > Further reading. */
+/** A source of a set: a paper ("Paper: ..."), OEIS or a data page ("Data: ..."), shown behind the "i". */
 data class ExampleLink(val title: String, val url: String)
 
 /**
@@ -31,6 +31,8 @@ class ExampleGroup(
     val title: String,
     /** What the property is, one or two sentences (behind the "i" of the header), or null. */
     val info: String?,
+    /** The heading is not yet approved by Manfred (UI convention 7, doc/CHECK_NEEDED.md). */
+    val checkNeeded: Boolean = false,
 ) {
     override fun toString() = id
 }
@@ -91,7 +93,11 @@ class ExampleSet internal constructor(
     val label: String,
     /** One short sentence, shown when the set is selected (may be empty). */
     val description: String,
-    /** Its papers, shown behind the "i" (may be empty). */
+    /** Expert detail behind the "i" (a bound, a section of the paper), or null. */
+    val note: String?,
+    /** The description is not yet approved by Manfred (UI convention 7, doc/CHECK_NEEDED.md). */
+    val checkNeeded: Boolean,
+    /** Its papers and data pages, shown behind the "i" (may be empty). */
     val links: List<ExampleLink>,
     /**
      * The properties of its single rotation system, stored in the file (`"properties"`, checked by
@@ -163,7 +169,7 @@ object Examples {
             val go = jsonObject(g, INDEX)
             // the sources are on the sets (Manfred), as in ArrView and PoCoView
             require("links" !in go) { "$INDEX: group '${go["id"]}' has links; they belong to its sets" }
-            val group = ExampleGroup(go.string("id", INDEX), go.string("title", INDEX), go.optString("info", INDEX))
+            val group = ExampleGroup(go.string("id", INDEX), go.string("title", INDEX), go.optString("info", INDEX), go.flag("checkNeeded", INDEX))
             require(groups.none { it.id == group.id }) { "$INDEX: group id '${group.id}' twice" }
             groups += group
             val paths = go.list("files", INDEX).map { it as? String ?: error("$INDEX: file names must be strings") }
@@ -196,7 +202,7 @@ object Examples {
         require((properties != null) == (members.size == 1)) { "$path: \"properties\" is required exactly in a file of one rotation system" }
         return ExampleSet(
             path, o.string("name", path), group, n, o.string("label", path), o.string("description", path),
-            links(o, path), properties, o.optString("source", path), members,
+            o.optString("note", path), o.flag("checkNeeded", path), links(o, path), properties, o.optString("source", path), members,
         )
     }
 
@@ -209,6 +215,10 @@ object Examples {
 
     private fun Map<*, *>.optString(key: String, file: String): String? =
         if (this[key] == null) null else this[key] as? String ?: error("$file: \"$key\" must be a string")
+
+    /** An optional boolean (false if absent). */
+    private fun Map<*, *>.flag(key: String, file: String): Boolean =
+        this[key]?.let { it as? Boolean ?: error("$file: \"$key\" must be true or false") } ?: false
 
     private fun Map<*, *>.list(key: String, file: String): List<*> = this[key] as? List<*> ?: error("$file: \"$key\" must be a list")
 

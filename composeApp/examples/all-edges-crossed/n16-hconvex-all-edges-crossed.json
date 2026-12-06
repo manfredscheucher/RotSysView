@@ -6,7 +6,8 @@
   "description": "Such drawings exist for n = 11..21 (Section 5.3).",
   "properties": ["convex", "h-convex"],
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
+    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
+    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
   ],
   "source": "rotsys-sat examples/all_edges_crossing/n16_hc_aec.json0",
   "rotation_systems": [

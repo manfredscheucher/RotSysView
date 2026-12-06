@@ -9,7 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -82,6 +82,24 @@ class AppUiTest {
         waitForIdle()
         s.toggleWidget(Widget.FLIPS)
         assertEquals(3, s.openWidgets.size)
+    }
+
+    @Test
+    fun welcomeIsANoticeBarUntilDontShowAgain() = runComposeUiTest {
+        val s = state()
+        setContent { App(s) }
+        onNodeWithTag("welcome-text").assertIsDisplayed()
+        onNodeWithText("Feedback", substring = true).assertExists()
+        onNodeWithTag("big-dialog").assertDoesNotExist()
+        // the app is usable while it shows
+        onNodeWithText("Rotation system").performClick()
+        onNodeWithText("Examples...").assertIsDisplayed()
+        onNodeWithText("Cancel").assertDoesNotExist()
+        onNodeWithText("Rotation system").performClick()
+        onNodeWithTag("welcome-dont-show").performClick()
+        waitForIdle()
+        onNodeWithTag("welcome-bar").assertDoesNotExist()
+        assertEquals("off", loadPref(WELCOME_PREF))
     }
 
     @Test
@@ -264,12 +282,31 @@ class AppUiTest {
         onNodeWithText("n = 6, the matching ones").performScrollTo().performClick()
         onNodeWithText("Load keeps the h-convex ones.").assertExists()
         onNodeWithText("Load").performClick()
-        waitUntil(timeoutMillis = 10_000) { s.rs.n == 6 && s.currentDrawing != null }
+        // the start is n6-all too: wait for the filtered load (in the background)
+        waitUntil(timeoutMillis = 10_000) { s.name == "n6-all (h-convex)" && s.currentDrawing != null }
         val n6 = Examples.byName("n6-all")!!
         assertEquals(n6.membersWith(setOf(ExampleProperty.H_CONVEX)).size, s.rsSet.size)
         assertTrue(s.rsSet.size in 2 until 102)
         assertEquals("n6-all (h-convex)", s.name)
         assertTrue(s.rs.isHConvex)
+    }
+
+    @Test
+    fun checkNeededMarksTheOpenItems() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        onNodeWithText("Rotation system").performClick()
+        onNodeWithText("Examples...").performClick()
+        // the reworded heading and, when selected, the derived description
+        onAllNodesWithTag("check-needed").assertCountEquals(1)
+        onNodeWithText("Avoiding C_k and T_k").performScrollTo().performClick()
+        onNodeWithText("n = 20").performScrollTo().performClick()
+        onAllNodesWithTag("check-needed").assertCountEquals(2)
+        onNodeWithText("n = 21, no C_6").performScrollTo().performClick()
+        onAllNodesWithTag("check-needed").assertCountEquals(1)
+        // a click says why
+        onAllNodesWithTag("check-needed")[0].performClick()
+        onNodeWithText("check needed: Not yet reviewed by the author").assertExists()
     }
 
     /** Choosing a family or a set and changing its n or member computes nothing; Load generates. */
@@ -328,6 +365,7 @@ class AppUiTest {
         onNodeWithTag("info-example").performClick()
         onNodeWithText("Found in: Aichholzer", substring = true).assertIsDisplayed()
         onNodeWithText("Data: rotsys-sat rotsys.py 5 -a -lex").assertIsDisplayed()
+        onNodeWithText("OEIS A276110", substring = true).assertIsDisplayed()
         onNodeWithTag("info-example").performClick()
         waitForIdle()
         // collapsing the group clears the selection, Load is disabled again

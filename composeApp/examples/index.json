@@ -58,7 +58,8 @@
     },
     {
       "id": "avoiding",
-      "title": "Without C_k or T_k",
+      "title": "Avoiding C_k and T_k",
+      "checkNeeded": true,
       "info": "Lower bounds for the generalized Erdős–Szekeres theorem: drawings without the perfect convex C_k or the perfect twisted T_k.",
       "files": [
         "avoiding/n12-gtwisted-no-T8.json",

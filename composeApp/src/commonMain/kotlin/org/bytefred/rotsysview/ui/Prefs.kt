@@ -25,7 +25,7 @@ internal const val LINE_WIDTH_PREF = "lineWidth"
 internal const val LABELS_PREF = "vertexNumbers"
 internal const val EPS_PREF = "eps"
 
-/** "off" once "Don't show again" was ticked in the Welcome dialog. */
+/** "off" once "Don't show again" was clicked in the welcome notice bar. */
 const val WELCOME_PREF = "welcome"
 
 /** "off" once "Don't show again" was ticked in the notice after loading several rotation systems. */

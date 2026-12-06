@@ -98,7 +98,7 @@ class RenderTest {
 
     @Test
     fun dialogs() {
-        for (d in listOf(DialogKind.WELCOME, DialogKind.EXAMPLES, DialogKind.ABOUT, DialogKind.IMPORT, DialogKind.EXPORT)) {
+        for (d in listOf(DialogKind.EXAMPLES, DialogKind.ABOUT, DialogKind.IMPORT, DialogKind.EXPORT)) {
             render(state(), "dialog-${d.name.lowercase()}.png", dialog = d)
         }
         // the examples tree with every node open (doc/img/examples.png)

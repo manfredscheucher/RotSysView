@@ -6,7 +6,8 @@
   "description": "h-convex (Section 5.4).",
   "properties": ["convex", "h-convex"],
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
+    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
+    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
   ],
   "source": "rotsys-sat examples/crossing_families/n16_hconvex_no4fam.json0",
   "rotation_systems": [

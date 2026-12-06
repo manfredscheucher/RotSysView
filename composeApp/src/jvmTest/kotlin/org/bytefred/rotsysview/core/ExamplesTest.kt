@@ -28,7 +28,7 @@ class ExamplesTest {
         assertEquals(
             listOf(
                 "All drawings of small K_n", "Obstructions to convexity", "Obstruction to h-convexity", "h-convex, every edge crossed",
-                "h-convex, no 4-crossing family", "Without C_k or T_k", "Empty triangles", "Plane Hamiltonian cycles",
+                "h-convex, no 4-crossing family", "Avoiding C_k and T_k", "Empty triangles", "Plane Hamiltonian cycles",
             ),
             Examples.groups.map { it.title },
         )
@@ -36,8 +36,19 @@ class ExamplesTest {
         assertEquals((4..7).map { "n$it-all" }, Examples.inGroup(Examples.group("all")).map { it.name })
         assertEquals(listOf(2, 5, 102, 11556), Examples.inGroup(Examples.group("all")).map { it.size })
         assertEquals(listOf("n5-not-convex-2", "n5-not-convex-1"), Examples.inGroup(Examples.group("convex-obstructions")).map { it.name })
-        // the sets link papers only; databases and websites are in Help > Further reading
-        for (set in Examples.sets) for (l in set.links) assertTrue(l.title.startsWith("Paper: "), "${set.name}: ${l.title}")
+        // the sets link papers, OEIS and data pages (behind the "i")
+        for (set in Examples.sets) for (l in set.links) {
+            assertTrue(listOf("Paper: ", "OEIS ", "Data: ").any { l.title.startsWith(it) }, "${set.name}: ${l.title}")
+        }
+        // "Drawable, not convex." of n11-noT5-HC-plus-star (its description is derived from this)
+        Examples.byName("n11-noT5-HC-plus-star")!!.rotationSystem(0).let { assertTrue(it.isDrawable && !it.isConvex) }
+        assertTrue(Examples.byName("n7-all")!!.links.any { it.url == "https://oeis.org/A276110" })
+        // check needed (doc/CHECK_NEEDED.md): only the still open items
+        assertEquals(listOf("avoiding"), Examples.groups.filter { it.checkNeeded }.map { it.id })
+        assertEquals(
+            setOf("n11-noT5-HC-plus-star", "n11-hconvex-75-empty-triangles", "n12-hconvex-92-empty-triangles", "n20-hconvex-no-C6"),
+            Examples.sets.filter { it.checkNeeded }.map { it.name }.toSet(),
+        )
     }
 
     /** The stored properties are the computed ones, so the dialog can show and filter without computing. */
