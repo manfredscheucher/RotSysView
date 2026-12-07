@@ -3,6 +3,16 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-07: Cross-app pass, coordinator decisions
+
+- Number fields in PoCoView's look: inline "label:" (Max. widgets, Max. iterations, eps, family "n:"
+  instead of "n ="), round 40 dp −/+ buttons; behavior unchanged.
+- Style options named by their look: "Edge colors" (pyrslib draw2) and "Vertex colors" (rotsys-sat
+  rotsys_draw); the tool names only behind the new Style (i).
+- Group "Obstructions to h-convexity" (plural, as "Obstructions to convexity").
+- Help > Further reading: "name: description", only the name is the link (`ReadingLine`).
+- A wrapped title (phones) keeps its "check needed" tag and (i) right after its text: `TightText` (in `Info.kt`) is only as wide as its longest line; used in the Examples tree headers and leaves of all five apps.
+
 ## 2026-12-07: Final cross-app pass
 
 ### Request (coordinator, final cross-app pass over the five apps)

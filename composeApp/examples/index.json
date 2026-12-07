@@ -22,7 +22,7 @@
     },
     {
       "id": "hconvex-obstruction",
-      "title": "Obstruction to h-convexity",
+      "title": "Obstructions to h-convexity",
       "info": "A convex drawing is h-convex (hereditarily convex) if the convex sides can be chosen nested. It is h-convex if and only if it does not contain Pi6oh.",
       "files": [
         "convexity/n6-not-hconvex.json"

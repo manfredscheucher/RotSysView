@@ -3,19 +3,22 @@ package org.bytefred.rotsysview.core
 import kotlin.math.atan2
 import kotlin.math.sqrt
 
-/** The two sage drawing programs (Manfred, 2026-11-19: both, pyrslib's draw2 as default). */
+/**
+ * The two sage drawing programs (Manfred, 2026-11-19: both, pyrslib's draw2 as default), labeled by
+ * what they look like (no tool names in labels, UI conventions 9; the tools behind the Style (i)).
+ */
 enum class DrawStyle(val label: String, val maxIterations: Int) {
     /**
      * pyrslib `sage_scripts/pyrslib.draw2.sage`: outer face with the fewest crossings
      * (`force_outer_vertices`), 100 iterations, one color per edge.
      */
-    DRAW2("pyrslib draw2", 100),
+    DRAW2("Edge colors", 100),
 
     /**
      * rotsys-sat `sat/visualization/rotsys_draw.sage`: outer face of vertices only, else the
      * largest; 20 iterations; edge ab in the color of a, dashed in the color of b; colored vertices.
      */
-    ROTSYS("rotsys-sat rotsys_draw", 20),
+    ROTSYS("Vertex colors", 20),
 }
 
 /**

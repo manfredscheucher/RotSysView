@@ -4,12 +4,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -35,10 +35,11 @@ import androidx.compose.ui.unit.dp
 class Steppers(val minus: () -> Unit, val minusEnabled: Boolean, val plus: () -> Unit, val plusEnabled: Boolean)
 
 /**
- * A compact number input as ktoy's steps/sec field: a [BasicTextField] with a 1 dp gray rounded
- * border (red while the text is invalid), as high as the buttons ([ButtonDefaults.MinHeight]), in
- * the mono style, the text vertically centered, as wide as [maxChars] characters, with "−" / "+"
- * buttons on either side if [steppers] are given (tagged `<tag>-minus`, `<tag>-plus`). [onText]
+ * A compact number input in the look of PoCoView's `NumberField`: "[label]:" inline (if given), then a
+ * [BasicTextField] with a 1 dp gray rounded border (red while the text is invalid), 40 dp high
+ * ([ButtonDefaults.MinHeight]), in the mono style, the text vertically centered, as wide as [maxChars]
+ * characters, with round 40 dp "−" / "+" buttons on either side if [steppers] are given (tagged
+ * `<tag>-minus`, `<tag>-plus`). [onText]
  * gets the [parse]d text, null while it is invalid; then [error] shows in small text below. A new [value] from outside (a button, Reset)
  * replaces the text unless the text already means it, so typing `1e-5` is not rewritten on the way.
  */
@@ -51,6 +52,7 @@ fun <T : Any> CompactNumberField(
     maxChars: Int,
     tag: String,
     steppers: Steppers? = null,
+    label: String? = null,
     onText: (T?) -> Unit,
 ) {
     var text by remember { mutableStateOf(value) }
@@ -60,7 +62,8 @@ fun <T : Any> CompactNumberField(
     val measurer = rememberTextMeasurer()
     val width = with(LocalDensity.current) { measurer.measure("0".repeat(maxChars), style).size.width.toDp() } + FIELD_PADDING * 2 + 2.dp
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (label != null) Text("$label:", Modifier.padding(end = 2.dp), style = MaterialTheme.typography.bodyMedium)
             // "−" and "+" as text (no icon dependency), like ktoy
             if (steppers != null) OutlinedButton(
                 onClick = steppers.minus, modifier = STEPPER_SIZE.testTag("$tag-minus"), enabled = steppers.minusEnabled, contentPadding = STEPPER_PADDING,
@@ -96,11 +99,11 @@ internal const val MAX_FIELD_LENGTH = 12
 
 private val FIELD_PADDING = 6.dp
 
-/** The −/+ buttons with little padding (ktoy's compact buttons), not Material's 24 dp. */
-private val STEPPER_PADDING = PaddingValues(horizontal = 8.dp)
+/** The −/+ buttons without padding (PoCoView's), not Material's 24 dp. */
+private val STEPPER_PADDING = PaddingValues(0.dp)
 
-/** Square −/+ buttons (Material's minimum width is 58 dp). */
-private val STEPPER_SIZE = Modifier.defaultMinSize(minWidth = ButtonDefaults.MinHeight)
+/** Round −/+ buttons as high as the field (PoCoView's: 40 dp, Material's minimum width is 58 dp). */
+private val STEPPER_SIZE = Modifier.size(ButtonDefaults.MinHeight)
 
 /** ktoy's field border. */
 private val FIELD_BORDER = Color(0xFF888888)

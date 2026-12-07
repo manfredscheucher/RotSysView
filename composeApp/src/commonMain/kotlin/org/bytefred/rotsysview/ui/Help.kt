@@ -42,7 +42,7 @@ fun HelpDialog(page: HelpPage, onDismiss: () -> Unit) {
                         for ((key, action) in SHORTCUTS) KeyLine(key, action)
                         Paragraph(SHORTCUTS_NOTE)
                     }
-                    HelpPage.FURTHER_READING -> for ((title, url) in FURTHER_READING) LinkText(title, url, MaterialTheme.typography.bodyLarge)
+                    HelpPage.FURTHER_READING -> for ((line, url) in FURTHER_READING) ReadingLine(line, url, MaterialTheme.typography.bodyLarge)
                     else -> for (text in helpText(page)) Paragraph(text)
                 }
             }
@@ -131,9 +131,9 @@ private val FORMATS_TEXT = listOf(
         "several systems is loaded as a set.",
 )
 
-/** Databases and websites (not in the Examples dialog): one line per link. */
+/** Databases and websites (not in the Examples dialog): one line per link ("name: description", url; the name is the link). */
 private val FURTHER_READING = listOf(
-    "rotsys-sat examples on GitHub (data of most examples)" to "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples",
+    "rotsys-sat examples on GitHub: data of most examples" to "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples",
     "OEIS A276110: number of simple drawings of K_n" to "https://oeis.org/A276110",
     "Balogh, Lidický, Salazar: drawings of small K_n (mirror images counted separately)" to "https://lidicky.name/pub/hill/",
 )

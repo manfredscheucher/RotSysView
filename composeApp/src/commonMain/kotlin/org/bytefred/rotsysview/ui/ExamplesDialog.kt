@@ -216,14 +216,11 @@ private fun FamilyDetails(state: AppState, f: ExampleFamily, n: Int, onN: (Int?)
         Modifier.padding(start = INDENT + 48.dp, bottom = 8.dp).testTag("family-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("n =", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
-            CompactNumberField(
-                state, n.toString(), { it.toIntOrNull()?.takeIf { k -> k in f.minN..f.maxN } },
-                "${f.minN} to ${f.maxN}", f.maxN.toString().length, "family-n",
-                Steppers({ onN(n - 1) }, n > f.minN, { onN(n + 1) }, n < f.maxN),
-            ) { k -> onN(k) }
-        }
+        CompactNumberField(
+            state, n.toString(), { it.toIntOrNull()?.takeIf { k -> k in f.minN..f.maxN } },
+            "${f.minN} to ${f.maxN}", f.maxN.toString().length, "family-n",
+            Steppers({ onN(n - 1) }, n > f.minN, { onN(n + 1) }, n < f.maxN), label = "n",
+        ) { k -> onN(k) }
         InfoRow("family", { Text(f.description, style = MaterialTheme.typography.bodySmall) }) {
             LinkText("Found in: " + f.link.title.removePrefix("Paper: "), f.link.url, MaterialTheme.typography.bodySmall)
             Text("Generated (rotsys-sat rotsys.py)", style = MaterialTheme.typography.bodySmall)
@@ -258,12 +255,12 @@ private fun TreeHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TreeArrow(open)
-        Text(
+        // gives way, so the tag and the "i" stay visible next to a long heading, and right after the text when it wraps
+        TightText(
             label,
+            Modifier.weight(1f, fill = false).padding(start = 8.dp),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-            // gives way, so the tag and the "i" stay visible next to a long heading
-            modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp),
         )
         if (checkNeeded) CheckNeeded()
         if (info != null) InfoIcon("group-$tag", infoOpen) { infoOpen = !infoOpen }
@@ -314,7 +311,7 @@ private fun TreeLeaf(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp))
+        TightText(name, Modifier.weight(1f, fill = false).padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
         if (checkNeeded) CheckNeeded()
         if (properties.isNotEmpty()) Text(
             ExampleProperty.entries.filter { it in properties }.joinToString(" · ") { it.label },

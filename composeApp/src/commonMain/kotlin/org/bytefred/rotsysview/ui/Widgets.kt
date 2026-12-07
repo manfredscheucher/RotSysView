@@ -310,7 +310,7 @@ private fun SettingsWidget(state: AppState) {
     val settings = state.layoutSettings
     Text("Display", style = MaterialTheme.typography.titleSmall)
     // the long labels get the full width below (ArrView's Visualization)
-    Text("Style", style = MaterialTheme.typography.bodyMedium)
+    InfoRow("style", STYLE_INFO) { Text("Style", style = MaterialTheme.typography.bodyMedium) }
     SelectField(null, state.style.label, DrawStyle.entries, { it.label }, Modifier.fillMaxWidth().testTag("draw-style")) {
         state.changeStyle(it)
     }
@@ -330,15 +330,14 @@ private fun SettingsWidget(state: AppState) {
     Spacer(Modifier.height(12.dp))
     Text("Widgets", style = MaterialTheme.typography.titleSmall)
     val widgets = 1..Widget.entries.size
-    SettingRow("Max. widgets") {
-        CompactNumberField(
-            state, state.maxColumns.toString(), { it.toIntOrNull()?.takeIf { k -> k in widgets } }, "1 to ${widgets.last}", 1, "max-widgets",
-            Steppers(
-                { state.changeMaxColumns(state.maxColumns - 1) }, state.maxColumns > widgets.first,
-                { state.changeMaxColumns(state.maxColumns + 1) }, state.maxColumns < widgets.last,
-            ),
-        ) { k -> if (k != null) state.changeMaxColumns(k) }
-    }
+    CompactNumberField(
+        state, state.maxColumns.toString(), { it.toIntOrNull()?.takeIf { k -> k in widgets } }, "1 to ${widgets.last}", 1, "max-widgets",
+        Steppers(
+            { state.changeMaxColumns(state.maxColumns - 1) }, state.maxColumns > widgets.first,
+            { state.changeMaxColumns(state.maxColumns + 1) }, state.maxColumns < widgets.last,
+        ),
+        label = "Max. widgets",
+    ) { k -> if (k != null) state.changeMaxColumns(k) }
 
     Spacer(Modifier.height(12.dp))
     InfoRow("layout", LAYOUT_INFO) { Text("Layout", style = MaterialTheme.typography.titleSmall) }
@@ -347,32 +346,24 @@ private fun SettingsWidget(state: AppState) {
         state.changeMethod(it)
     }
     fun iterations(n: Int) = state.changeLayoutSettings(state.layoutSettings.copy(maxIterations = n))
-    SettingRow("Max. iterations") {
-        CompactNumberField(
-            state, settings.maxIterations.toString(), { it.toIntOrNull()?.takeIf { n -> n >= 1 } }, "at least 1",
-            ITERATION_CHARS, "max-iterations",
-            Steppers({ iterations(settings.maxIterations - 1) }, settings.maxIterations > 1, { iterations(settings.maxIterations + 1) }, true),
-        ) { n -> if (n != null) iterations(n) }
-    }
-    SettingRow("eps") {
-        CompactNumberField(
-            state, epsText(settings.eps), { it.toDoubleOrNull()?.takeIf { e -> e.isFinite() && e > 0.0 } }, "a positive number",
-            MAX_FIELD_LENGTH, "eps",
-        ) { e -> if (e != null) state.changeLayoutSettings(state.layoutSettings.copy(eps = e)) }
-    }
+    CompactNumberField(
+        state, settings.maxIterations.toString(), { it.toIntOrNull()?.takeIf { n -> n >= 1 } }, "at least 1",
+        ITERATION_CHARS, "max-iterations",
+        Steppers({ iterations(settings.maxIterations - 1) }, settings.maxIterations > 1, { iterations(settings.maxIterations + 1) }, true),
+        label = "Max. iterations",
+    ) { n -> if (n != null) iterations(n) }
+    CompactNumberField(
+        state, epsText(settings.eps), { it.toDoubleOrNull()?.takeIf { e -> e.isFinite() && e > 0.0 } }, "a positive number",
+        MAX_FIELD_LENGTH, "eps", label = "eps",
+    ) { e -> if (e != null) state.changeLayoutSettings(state.layoutSettings.copy(eps = e)) }
     Spacer(Modifier.height(8.dp))
     OutlinedButton(onClick = state::resetSettings) { Text("Reset to defaults") }
 }
 
-@Composable
-private fun SettingRow(label: String, control: @Composable () -> Unit) {
-    Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 2.dp)) {
-        Text(label, Modifier.weight(1f).padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
-        control()
-    }
-}
-
 private const val ITERATION_CHARS = 6
+
+internal const val STYLE_INFO = "Edge colors: one color per edge, black vertices (pyrslib's draw2). Vertex colors: " +
+    "edge ab in the color of a, dashed in the color of b, colored vertices (rotsys-sat's rotsys_draw)."
 
 internal const val LAYOUT_INFO = "Parameters of the drawing only (iterated Tutte embedding of the planarization); " +
     "they do not change the rotation system. The style sets the iterations (draw2: 100, rotsys_draw: 20)."

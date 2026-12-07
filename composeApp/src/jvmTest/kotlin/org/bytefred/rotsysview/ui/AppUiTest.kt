@@ -296,7 +296,7 @@ class AppUiTest {
         fun top(text: String) = onNodeWithText(text, substring = true).getUnclippedBoundsInRoot().top
         assertTrue(top("Families") < top("All drawings of small K_n"))
         assertTrue(top("All drawings of small K_n") < top("Obstructions to convexity"))
-        assertTrue(top("Obstructions to convexity") < top("Obstruction to h-convexity"))
+        assertTrue(top("Obstructions to convexity") < top("Obstructions to h-convexity"))
         assertTrue(top("Plane Hamiltonian cycles") < top("Know a rotation system"))
         onNodeWithText("SAT framework examples").assertDoesNotExist()
         onNodeWithText("Database").assertDoesNotExist()
@@ -308,7 +308,7 @@ class AppUiTest {
         onNodeWithText("Families").performClick()
         assertTrue(top("Perfect convex C_n") < top("Perfect twisted T_n"))
         onNodeWithTag("tags-Perfect convex C_n", useUnmergedTree = true).assertTextEquals("convex · h-convex · crossing-maximal")
-        onNodeWithText("Obstruction to h-convexity").performClick()
+        onNodeWithText("Obstructions to h-convexity").performClick()
         onNodeWithTag("tags-Pi6oh", useUnmergedTree = true).assertTextEquals("convex")
         // the filter h-convex: T_n, the obstructions and the not h-convex groups go, the lists stay
         onNodeWithText("Perfect twisted T_n").performClick()
@@ -316,7 +316,7 @@ class AppUiTest {
         assertNull(s.examples.family)
         onNodeWithText("Perfect twisted T_n").assertDoesNotExist()
         onNodeWithText("Obstructions to convexity").assertDoesNotExist()
-        onNodeWithText("Obstruction to h-convexity").assertDoesNotExist()
+        onNodeWithText("Obstructions to h-convexity").assertDoesNotExist()
         onNodeWithText("Plane Hamiltonian cycles").assertDoesNotExist()
         onNodeWithText("h-convex, every edge crossed").assertExists()
         // a list under the filter: Load keeps the h-convex members

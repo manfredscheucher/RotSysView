@@ -27,7 +27,7 @@ class ExamplesTest {
         // by property, never by source (Manfred, 2026-12-05); the most basic first
         assertEquals(
             listOf(
-                "All drawings of small K_n", "Obstructions to convexity", "Obstruction to h-convexity", "h-convex, every edge crossed",
+                "All drawings of small K_n", "Obstructions to convexity", "Obstructions to h-convexity", "h-convex, every edge crossed",
                 "h-convex, no 4-crossing family", "Avoiding C_k and T_k", "Empty triangles", "Plane Hamiltonian cycles",
             ),
             Examples.groups.map { it.title },

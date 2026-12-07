@@ -56,7 +56,7 @@ A file is the metadata, then the data, RotSysView's saved JSON format (Open read
 {
   "name": "n6-not-hconvex",
   "n": 6,
-  "group": "Obstruction to h-convexity",
+  "group": "Obstructions to h-convexity",
   "label": "Pi6oh",
   "description": "Convex, not h-convex.",
   "properties": ["convex"],

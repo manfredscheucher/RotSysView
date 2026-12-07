@@ -79,7 +79,7 @@ its properties as small tags; a group header's "i" says what the property is.
   n you choose (default 6) with `−` and `+` or by typing.
 - All drawings of small K_n: every simple drawing of K_n for n = 4 to 7 up to relabeling and
   mirroring, 2, 5, 102 and 11556 drawings.
-- Obstructions to convexity (Pi5,1oc = T_5 and Pi5,2oc), Obstruction to h-convexity (Pi6oh).
+- Obstructions to convexity (Pi5,1oc = T_5 and Pi5,2oc), Obstructions to h-convexity (Pi6oh).
 - h-convex, every edge crossed; h-convex, no 4-crossing family; Avoiding C_k and T_k (check needed); Empty triangles;
   Plane Hamiltonian cycles.
 
@@ -211,7 +211,7 @@ system that is not drawable it says "Not drawable."
 
 The Settings widget has three groups and one "Reset to defaults" for all of them.
 
-- Display: Style (pyrslib draw2, the default, or rotsys-sat rotsys_draw), Color scheme, Line width (0.5
+- Display: Style (Edge colors, the default, or Vertex colors; the (i) of Style names the sage programs they follow), Color scheme, Line width (0.5
   to 8 px, default 5) and Vertex numbers.
   - draw2 colors every edge in its own color and draws the vertices black.
   - rotsys_draw draws edge ab in the color of a, dashed in the color of b, and the vertices in their
