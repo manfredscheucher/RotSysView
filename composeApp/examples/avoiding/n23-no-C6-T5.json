@@ -3,7 +3,7 @@
   "n": 23,
   "group": "Avoiding C_k and T_k",
   "label": "n = 23, no C_6, no T_5",
-  "description": "Neither C_6 nor T_5.",
+  "description": "",
   "properties": [],
   "note": "N_s(C_6, T_5) > 23 (Section 5.5).",
   "links": [

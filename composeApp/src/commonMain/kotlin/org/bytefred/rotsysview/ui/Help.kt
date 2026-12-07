@@ -145,7 +145,7 @@ private val SHORTCUTS = listOf(
     "Ctrl+S" to "save to a file",
     "Ctrl+Z" to "undo",
     "Ctrl+Shift+Z or Ctrl+Y" to "redo",
-    "+ / -" to "zoom in / out",
+    "+ / −" to "zoom in / out",
     "Home or 0" to "fit",
     "PageUp or , / PageDown or ." to "previous / next rotation system of a file or example set",
     "Mouse" to "click a light yellow face to flip, right-click a face (long press on touch screens) for its " +

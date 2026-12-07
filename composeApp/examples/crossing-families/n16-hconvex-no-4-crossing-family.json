@@ -3,7 +3,8 @@
   "n": 16,
   "group": "h-convex, no 4-crossing family",
   "label": "n = 16",
-  "description": "h-convex (Section 5.4).",
+  "description": "",
+  "note": "Section 5.4 of the paper.",
   "properties": ["convex", "h-convex"],
   "links": [
     {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},

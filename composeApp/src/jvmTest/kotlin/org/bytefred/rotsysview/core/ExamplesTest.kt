@@ -40,8 +40,13 @@ class ExamplesTest {
         for (set in Examples.sets) for (l in set.links) {
             assertTrue(listOf("Paper: ", "OEIS ", "Data: ").any { l.title.startsWith(it) }, "${set.name}: ${l.title}")
         }
-        // "Drawable, not convex." of n11-noT5-HC-plus-star (its description is derived from this)
-        Examples.byName("n11-noT5-HC-plus-star")!!.rotationSystem(0).let { assertTrue(it.isDrawable && !it.isConvex) }
+        // the data in front, where it is from behind the "i" (UI convention 9): no paper sections or
+        // projects in a description, and no description that only repeats the tags
+        for (set in Examples.sets) {
+            assertTrue(listOf("Section", "rotsys-sat", "paper").none { it in set.description }, "${set.name}: ${set.description}")
+            val tags = set.properties.orEmpty().map { it.label.lowercase() }
+            assertTrue(set.description.trimEnd('.').lowercase() !in tags, "${set.name}: ${set.description}")
+        }
         assertTrue(Examples.byName("n7-all")!!.links.any { it.url == "https://oeis.org/A276110" })
         // check needed (doc/CHECK_NEEDED.md): only the still open items
         assertEquals(listOf("avoiding"), Examples.groups.filter { it.checkNeeded }.map { it.id })

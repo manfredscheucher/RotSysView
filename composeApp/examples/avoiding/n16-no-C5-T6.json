@@ -3,7 +3,7 @@
   "n": 16,
   "group": "Avoiding C_k and T_k",
   "label": "n = 16, no C_5, no T_6",
-  "description": "Neither C_5 nor T_6.",
+  "description": "",
   "properties": [],
   "note": "N_s(C_5, T_6) > 16 (Section 5.5).",
   "links": [

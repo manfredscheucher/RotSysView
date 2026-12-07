@@ -339,8 +339,8 @@ class AppUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples...").performClick()
-        // the reworded heading, the row of the derived description (also unselected) and, when
-        // selected, the description itself
+        // the reworded heading, the row of the unreviewed example (also unselected) and, when
+        // selected, its details
         onAllNodesWithTag("check-needed").assertCountEquals(1)
         onNodeWithText("Avoiding C_k and T_k").performScrollTo().performClick()
         onAllNodesWithTag("check-needed").assertCountEquals(2)

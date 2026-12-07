@@ -189,7 +189,7 @@ Edit one and press Apply, or Revert to go back. Text that is not a rotation syst
 with the reason, and the edit stays. Apply is one undo step. An unapplied edit survives closing the
 widget.
 
-Below, "Lex-min labeling (pyrslib)" shows the system in pyrslib's lex-min labeling and which old vertex
+Below, "Lex-min labeling" shows the system in pyrslib's lex-min labeling and which old vertex
 becomes which new one. Relabel switches to it (one undo step); it is disabled when the system is already
 lex-min.
 

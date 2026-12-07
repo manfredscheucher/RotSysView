@@ -3,7 +3,8 @@
   "n": 15,
   "group": "h-convex, every edge crossed",
   "label": "n = 15, also in subdrawings",
-  "description": "Every edge crossed also in subdrawings (rotsys-sat -aecsub); not in the paper.",
+  "description": "",
+  "note": "Every edge crossed also in subdrawings (rotsys-sat -aecsub); not in the paper.",
   "properties": ["convex", "h-convex"],
   "links": [
     {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}

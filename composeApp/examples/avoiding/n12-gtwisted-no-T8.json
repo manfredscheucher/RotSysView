@@ -3,7 +3,7 @@
   "n": 12,
   "group": "Avoiding C_k and T_k",
   "label": "n = 12, no T_8",
-  "description": "Generalized twisted, without T_8.",
+  "description": "",
   "properties": ["generalized twisted", "crossing-maximal"],
   "note": "N_gt(T_8) > 12 (Section 5.5).",
   "links": [

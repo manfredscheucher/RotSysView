@@ -3,7 +3,7 @@
   "n": 21,
   "group": "Avoiding C_k and T_k",
   "label": "n = 21, no C_6",
-  "description": "h-convex, without C_6.",
+  "description": "",
   "properties": ["convex", "h-convex"],
   "note": "N_hcv(C_6) > 21 (Section 5.5).",
   "links": [

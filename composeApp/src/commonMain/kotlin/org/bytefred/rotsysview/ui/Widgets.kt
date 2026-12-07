@@ -157,7 +157,7 @@ private fun EncodingWidget(state: AppState) {
     DraftEditor(state, TextFormat.ROWS, wrap = false)
     Heading(TextFormat.JSON.label)
     DraftEditor(state, TextFormat.JSON, wrap = true, copy = true)
-    Heading("Lex-min labeling (pyrslib)")
+    Heading("Lex-min labeling")
     val (lex, perm) = remember(state.rs) { state.rs.lexmin() }
     Text(lex.toJson(), style = MonoStyle, modifier = Modifier.testTag("lexmin"))
     Text("new vertex i = old vertex ${perm.joinToString(" ")}", style = MaterialTheme.typography.bodySmall)
