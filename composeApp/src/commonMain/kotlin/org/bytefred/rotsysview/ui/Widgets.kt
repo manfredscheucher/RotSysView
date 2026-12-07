@@ -366,7 +366,8 @@ internal const val STYLE_INFO = "Edge colors: one color per edge, black vertices
     "edge ab in the color of a, dashed in the color of b, colored vertices (rotsys-sat's rotsys_draw)."
 
 internal const val LAYOUT_INFO = "Parameters of the drawing only (iterated Tutte embedding of the planarization); " +
-    "they do not change the rotation system. The style sets the iterations (draw2: 100, rotsys_draw: 20)."
+    "they do not change the rotation system. SAT is the planarization of rotsys-sat's rotsys_draw, search the one of " +
+    "pyrslib's draw2. The style sets the iterations (Edge colors: 100, Vertex colors: 20)."
 
 internal const val FLIP_INFO = "A flip (a, b, c) needs c right after b in the rotation of a and a right after c in the " +
     "rotation of b; it swaps them. Only flips that give a drawable rotation system are listed."

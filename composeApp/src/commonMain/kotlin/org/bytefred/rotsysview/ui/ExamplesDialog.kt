@@ -315,7 +315,8 @@ private fun TreeLeaf(
         if (checkNeeded) CheckNeeded()
         if (properties.isNotEmpty()) Text(
             ExampleProperty.entries.filter { it in properties }.joinToString(" · ") { it.label },
-            Modifier.padding(start = 12.dp).testTag("tags-$name"),
+            // name and tags share a narrow row (phones) instead of the tags squeezing the name
+            Modifier.weight(1f, fill = false).padding(start = 12.dp).testTag("tags-$name"),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

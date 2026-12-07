@@ -12,6 +12,8 @@ interpretations are recorded so that a reviewer can check them.
 - Group "Obstructions to h-convexity" (plural, as "Obstructions to convexity").
 - Help > Further reading: "name: description", only the name is the link (`ReadingLine`).
 - A wrapped title (phones) keeps its "check needed" tag and (i) right after its text: `TightText` (in `Info.kt`) is only as wide as its longest line; used in the Examples tree headers and leaves of all five apps.
+- Review fix: name and tags share a narrow row (both give way), so tags never squeeze the name into a column on phones.
+- Review fix: no tool names left in visible labels or Help text: color scheme "Ipe", planarization "SAT" / "search"; Help, Layout (i) and guide speak of Edge colors / Vertex colors; the tools are named in the Layout and Style (i).
 
 ## 2026-12-07: Final cross-app pass
 

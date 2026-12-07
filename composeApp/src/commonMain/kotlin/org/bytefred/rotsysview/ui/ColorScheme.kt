@@ -14,7 +14,7 @@ enum class ColorScheme(val label: String, private val palette: ColorPalette?, pr
     RAINBOW("rainbow", ColorPalette.RAINBOW, null),
     RAINBOW2("rainbow2", ColorPalette.RAINBOW2, null),
     STANDARD("Standard", null, STANDARD_COLORS),
-    IPE("Ipe (rotsys_draw)", null, IPE_COLORS),
+    IPE("Ipe", null, IPE_COLORS),
     ;
 
     /** The color of item [i] of [count] (an edge in draw2, a vertex in rotsys_draw) for [style]. */

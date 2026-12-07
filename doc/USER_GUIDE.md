@@ -38,8 +38,8 @@ the same, except where this manual says otherwise.
   computed in the background; until it is done, the canvas says "Computing the drawing ..." (after a
   change of the outer face or the layout settings the previous drawing stays). Drawings need n of at
   least 4.
-- The outer face is drawn around the rest. By default it is the face with the fewest crossings (draw2),
-  or a face of vertices only, else the largest (rotsys_draw).
+- The outer face is drawn around the rest. By default it is the face with the fewest crossings (Edge colors),
+  or a face of vertices only, else the largest (Vertex colors).
 - A flip (a, b, c) is possible when c comes right after b around a and a right after c around b. It
   swaps b and c around a, and a and c around b. RotSysView only offers the flips
   whose result is drawable.
@@ -213,18 +213,18 @@ The Settings widget has three groups and one "Reset to defaults" for all of them
 
 - Display: Style (Edge colors, the default, or Vertex colors; the (i) of Style names the sage programs they follow), Color scheme, Line width (0.5
   to 8 px, default 5) and Vertex numbers.
-  - draw2 colors every edge in its own color and draws the vertices black.
-  - rotsys_draw draws edge ab in the color of a, dashed in the color of b, and the vertices in their
+  - Edge colors (pyrslib's draw2) colors every edge in its own color and draws the vertices black.
+  - Vertex colors (rotsys-sat's rotsys_draw) draws edge ab in the color of a, dashed in the color of b, and the vertices in their
     colors.
-  - Color scheme: "as the style" (the default: rainbow for draw2, Ipe for rotsys_draw), rainbow,
-    rainbow2, Standard (12 colors) or "Ipe (rotsys_draw)" (17 colors). When there are more edges or
+  - Color scheme: "as the style" (the default: rainbow for Edge colors, Ipe for Vertex
+    colors), rainbow, rainbow2, Standard (12 colors) or Ipe (17 colors). When there are more edges or
     vertices than Standard or Ipe has colors, rainbow is used instead (no color twice).
 - Widgets: Max. widgets (1 to 5, default 2).
 - Layout, for the drawing only:
-  - Planarization: "routing (default)", "SAT (rotsys_draw)" or "search (pyrslib draw2)". Routing inserts
-    the edges one by one; SAT and the search are slow from n = 6 on.
+  - Planarization: "routing (default)", "SAT" (as rotsys-sat's rotsys_draw) or "search" (as pyrslib's
+    draw2; both named in the Layout (i)). Routing inserts the edges one by one; SAT and the search are slow from n = 6 on.
   - Max. iterations (at least 1) and eps (a positive number, default 1e-10) of the Tutte iteration.
-    Choosing a style also sets Max. iterations: 100 for draw2, 20 for rotsys_draw.
+    Choosing a style also sets Max. iterations: 100 for Edge colors, 20 for Vertex colors.
 
 Changing the style also puts the outer face back to the default and fits the view.
 

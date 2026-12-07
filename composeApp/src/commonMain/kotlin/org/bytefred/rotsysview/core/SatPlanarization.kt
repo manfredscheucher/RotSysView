@@ -3,16 +3,16 @@ package org.bytefred.rotsysview.core
 import org.bytefred.ksat.SatResult
 import org.bytefred.ksat.cadical.CaDiCaL
 
-/** How the planarization (the order of the crossings along every edge) is found. */
+/** How the planarization (the order of the crossings along every edge) is found; the tool names only behind the Layout (i). */
 enum class PlanarizationMethod(val label: String) {
     /** Insert the edges one by one, routed through the faces ([planarizeRouting]); fast and exact. */
     ROUTING("routing (default)"),
 
     /** rotsys-sat `rotsys_draw.sage` (`find_planarization`): SAT, planarity by three Schnyder orders; slow from n = 6 on. */
-    SAT("SAT (rotsys_draw)"),
+    SAT("SAT"),
 
     /** pyrslib `draw2.sage` (`rec_draw`): permutations and planarity tests; slow from n = 6 on. */
-    DRAW2("search (pyrslib draw2)"),
+    DRAW2("search"),
 }
 
 /**

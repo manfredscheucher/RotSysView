@@ -98,16 +98,15 @@ private val GENERAL_TEXT = listOf(
 private val VISUALIZATION_TEXT = listOf(
     "Every crossing becomes a vertex (the planarization). Settings > Planarization chooses how the order of the " +
         "crossings along the edges is found: routing (default: the edges are inserted one by one, leaving and " +
-        "entering their vertices where the rotations say and crossing exactly the right edges), SAT as in " +
-        "rotsys_draw.sage, or the search of " +
-        "draw2.sage. Each gives a drawing with this rotation system, not always the same one; SAT and the search " +
+        "entering their vertices where the rotations say and crossing exactly the right edges), SAT, or a " +
+        "search. Each gives a drawing with this rotation system, not always the same one; SAT and the search " +
         "are slow from n = 6 on.",
     "Iterated Tutte embedding: the outer face is a regular polygon, every other vertex sits at the weighted " +
         "average of its neighbors. Then each edge weight moves towards the squared edge length and grows with the " +
         "areas of its two faces, and the graph is embedded again, up to Max. iterations " +
-        "times (draw2: 100, rotsys_draw: 20). Every edge is a B-spline through its crossings.",
-    "The outer face is the face with the fewest crossings (draw2), or a face of vertices only, else the largest " +
-        "(rotsys_draw); right-click a face for Make outer face.",
+        "times (Edge colors: 100, Vertex colors: 20). Every edge is a B-spline through its crossings.",
+    "The outer face is the face with the fewest crossings (Edge colors), or a face of vertices only, else the " +
+        "largest (Vertex colors); right-click a face for Make outer face.",
 )
 
 private val WIDGETS_TEXT = listOf(
