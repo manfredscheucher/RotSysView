@@ -55,14 +55,25 @@ fun InfoRow(
             }
             trailing?.invoke()
         }
-        if (open) Column(
-            Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp).testTag("info-$tag-text"),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            content = info,
-        )
+        if (open) InfoBox(tag, content = info)
     }
+}
+
+/**
+ * The expanded text of an info element (test tag `info-[tag]-text`): a surfaceVariant box with a thin
+ * outlineVariant border, so it stands out on white panels and on the light gray dialogs alike.
+ */
+@Composable
+fun InfoBox(tag: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(6.dp)
+    Column(
+        modifier.fillMaxWidth().padding(vertical = 2.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .padding(horizontal = 10.dp, vertical = 6.dp).testTag("info-$tag-text"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
 }
 
 /** [InfoRow] whose info is the plain [text]. */

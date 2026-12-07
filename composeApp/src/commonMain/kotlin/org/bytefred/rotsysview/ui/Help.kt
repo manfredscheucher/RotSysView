@@ -90,8 +90,8 @@ private val GENERAL_TEXT = listOf(
         "on a Mac, long press on touch screens) for its flips and Make outer face. Drag to pan, zoom with the wheel " +
         "or by pinching.",
     "A rotation system that is not drawable is shown with the obstruction it contains (Pi4o, Pi5,1o or Pi5,2o).",
-    "The Rotation system menu has Examples..., Import... and Export... (text), Open file..., Save file... and " +
-        "Export SVG... A set of several systems: < > in the toolbar or PageUp / PageDown step through it. Undo " +
+    "The Rotation system menu has Examples…, Import… and Export… (text), Open file…, Save file… and " +
+        "Export SVG…; a set of several systems: < > in the toolbar or PageUp / PageDown step through it. Undo " +
         "and Redo are in the Edit menu.",
 )
 

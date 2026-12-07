@@ -167,15 +167,15 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MenuButton(state, "Rotation system") {
-                MenuItem(state, "Examples...") { openDialog(DialogKind.EXAMPLES) }
-                MenuItem(state, "Import...") { openDialog(DialogKind.IMPORT) }
-                MenuItem(state, "Export...") { openDialog(DialogKind.EXPORT) }
+                MenuItem(state, "Examples…") { openDialog(DialogKind.EXAMPLES) }
+                MenuItem(state, "Import…") { openDialog(DialogKind.IMPORT) }
+                MenuItem(state, "Export…") { openDialog(DialogKind.EXPORT) }
                 HorizontalDivider()
-                MenuItem(state, "Open file...", shortcut = "Ctrl+O") { openFile() }
-                MenuItem(state, "Save file...", shortcut = "Ctrl+S") { openDialog(DialogKind.SAVE) }
+                MenuItem(state, "Open file…", shortcut = "Ctrl+O") { openFile() }
+                MenuItem(state, "Save file…", shortcut = "Ctrl+S") { openDialog(DialogKind.SAVE) }
                 HorizontalDivider()
                 // a disabled entry says why (UI conventions)
-                MenuItem(state, if (state.currentDrawing != null) "Export SVG..." else "Export SVG... (no drawing)", enabled = state.currentDrawing != null) {
+                MenuItem(state, if (state.currentDrawing != null) "Export SVG…" else "Export SVG… (no drawing)", enabled = state.currentDrawing != null) {
                     state.currentDrawing?.let { saver("${state.fileName}.svg", drawingSvg(it, state.colorScheme, state.lineWidth, state.showLabels).encodeToByteArray()) }
                 }
             }
@@ -194,8 +194,8 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 for (m in LayoutMode.entries) CheckMenuItem(m.name.lowercase(), state.layoutMode == m) { state.layoutMode = m }
             }
             MenuButton(state, "Help") {
-                for (page in HelpPage.entries) MenuItem(state, "${page.title}...") { state.helpPage = page; openDialog(DialogKind.HELP) }
-                MenuItem(state, "About RotSysView...") { openDialog(DialogKind.ABOUT) }
+                for (page in HelpPage.entries) MenuItem(state, "${page.title}…") { state.helpPage = page; openDialog(DialogKind.HELP) }
+                MenuItem(state, "About RotSysView…") { openDialog(DialogKind.ABOUT) }
             }
         }
         // one line + ellipsis, shrinking (weight), so the header cannot push the menus off-screen

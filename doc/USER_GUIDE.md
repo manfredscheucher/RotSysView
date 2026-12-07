@@ -71,7 +71,7 @@ the browser.
 
 All of these are in the Rotation system menu.
 
-**Examples...** lists the bundled rotation systems by property. "Show only:" at the top filters by
+**Examples…** lists the bundled rotation systems by property. "Show only:" at the top filters by
 convex, h-convex, generalized twisted and crossing-maximal (several: all of them). Every entry shows
 its properties as small tags; a group header's "i" says what the property is.
 
@@ -95,10 +95,10 @@ Some large examples cannot be drawn in time (see [Drawing problems](#drawing-pro
 
 ![Examples dialog](img/examples.png)
 
-**Import...** reads pasted text, one or more rotation systems; the format is detected (see
+**Import…** reads pasted text, one or more rotation systems; the format is detected (see
 [File formats](#file-formats)). The "i" above the text field lists the formats.
 
-**Open file...** reads `.json`, `.json0` (rotsys-sat) and `.txt` files. On the web this uses the
+**Open file…** reads `.json`, `.json0` (rotsys-sat) and `.txt` files. On the web this uses the
 browser's file picker, on the desktop a file chooser. The status then says "Opened <file>" (with the
 number of rotation systems if there are several).
 
@@ -244,21 +244,21 @@ Help → Visualization explains the planarization, the Tutte iteration and the o
 
 ## Save and export
 
-- **Save file...** (Rotation system menu): Save JSON or Save text writes all rotation systems of the
+- **Save file…** (Rotation system menu): Save JSON or Save text writes all rotation systems of the
   file or set, including your changes. The desktop app opens a file chooser; the web app downloads the
   file. After saving, the rotation system counts as saved.
 - On the desktop, saving over an existing file asks "<name> already exists. Replace it?"; No goes back
   to the file chooser.
-- **Export...**: the shown rotation system as Rotations or JSON in a text field, with Copy. This does not
+- **Export…**: the shown rotation system as Rotations or JSON in a text field, with Copy. This does not
   count as saving.
-- **Export SVG...** saves the drawing as shown (style, color scheme, line width, vertex numbers, outer
+- **Export SVG…** saves the drawing as shown (style, color scheme, line width, vertex numbers, outer
   face) on a white square. It always contains the whole drawing, not the current zoom. It does not count
   as saving either.
 
 ## Help
 
 The Help menu has short pages (General, Visualization, Widgets, Formats, Keyboard shortcuts, Further reading: links to databases and websites) and About
-RotSysView..., laid out as in Manfred's other apps: what RotSysView is, the open source code on GitHub,
+RotSysView…, laid out as in Manfred's other apps: what RotSysView is, the open source code on GitHub,
 related links, literature, then the collapsed Terms & privacy (web), version information and license
 texts, and the feedback box last.
 

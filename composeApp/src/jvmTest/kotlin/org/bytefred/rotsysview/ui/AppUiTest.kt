@@ -102,7 +102,7 @@ class AppUiTest {
         onNodeWithTag("big-dialog").assertDoesNotExist()
         // the app is usable while it shows
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").assertIsDisplayed()
+        onNodeWithText("Examples…").assertIsDisplayed()
         onNodeWithText("Cancel").assertDoesNotExist()
         onNodeWithText("Rotation system").performClick()
         onNodeWithTag("welcome-dont-show").performClick()
@@ -228,7 +228,7 @@ class AppUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         onNodeWithText("Families").performClick()
         assertEquals(listOf(FAMILIES_KEY), s.examples.expanded.toList())
         onNodeWithText("Perfect twisted T_n").performClick()
@@ -236,21 +236,21 @@ class AppUiTest {
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 6 && s.currentDrawing != null }
         assertEquals(ExampleFamily.PERFECT_TWISTED.generate(6), s.rs)
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         onNodeWithText("Perfect twisted T_n").assertIsDisplayed()
         // collapsing the node that holds the selection clears it
         onNodeWithText("Families").performClick()
         assertNull(s.examples.family)
         onNodeWithText("Cancel").performClick()
         onNodeWithText("Help").performClick()
-        onNodeWithText("Visualization...").performClick()
+        onNodeWithText("Visualization…").performClick()
         onNodeWithText("Iterated Tutte", substring = true).assertIsDisplayed()
         onNodeWithText("OK").performClick()
         waitUntil(timeoutMillis = 10_000) { s.currentDrawing != null }
         assertNotNull(s.currentDrawing)
         // Further reading: the databases and websites, one link per line
         onNodeWithText("Help").performClick()
-        onNodeWithText("Further reading...").performClick()
+        onNodeWithText("Further reading…").performClick()
         onNodeWithText("OEIS A276110", substring = true).assertIsDisplayed()
         onNodeWithText("rotsys-sat examples on GitHub", substring = true).assertIsDisplayed()
         onNodeWithText("OK").performClick()
@@ -291,7 +291,7 @@ class AppUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         // the families first, then the groups by property, the feedback box last; no source groups
         fun top(text: String) = onNodeWithText(text, substring = true).getUnclippedBoundsInRoot().top
         assertTrue(top("Families") < top("All drawings of small K_n"))
@@ -338,7 +338,7 @@ class AppUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         // the reworded heading, the row of the unreviewed example (also unselected) and, when
         // selected, its details
         onAllNodesWithTag("check-needed").assertCountEquals(1)
@@ -364,7 +364,7 @@ class AppUiTest {
         val n7 = Examples.byName("n7-all")!!
         val decoded = n7.decodedCount
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         onNodeWithText("Families").performClick()
         onNodeWithText("Perfect convex C_n").performClick()
         onNodeWithTag("family-n-plus").performClick()
@@ -387,7 +387,7 @@ class AppUiTest {
         assertEquals(500, s.setIndex)
         // a family: generated once, on Load
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         onNodeWithText("Perfect twisted T_n").performScrollTo().performClick()
         onNodeWithText("Load").performClick()
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 5 && s.currentDrawing != null }
@@ -399,7 +399,7 @@ class AppUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         // All drawings of small K_n > n = 5: the whole set of 5
         onNodeWithText("All drawings of small K_n").performClick()
         onNodeWithText("n = 5, 5 rotation systems").performClick()
@@ -428,7 +428,7 @@ class AppUiTest {
         assertNull(s.notice)
         // Empty triangles > n = 8, unlucky, with its own papers
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         onNodeWithText("Empty triangles").performScrollTo().performClick()
         onNodeWithText("n = 8, unlucky").performScrollTo().performClick()
         onNodeWithTag("info-example").performClick()
@@ -440,7 +440,7 @@ class AppUiTest {
         assertEquals(Examples.byName("n8-unlucky")!!.rotationSystem(0), s.rs)
         // the tree is as it was left (both groups open, n = 8 selected)
         onNodeWithText("Rotation system").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         onNodeWithText("n = 5, 5 rotation systems").assertExists()
         onNodeWithText("n = 8, unlucky").assertIsDisplayed()
         onNodeWithTag("example-info").assertIsDisplayed()

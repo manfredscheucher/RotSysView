@@ -2,7 +2,6 @@ package org.bytefred.rotsysview.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -270,13 +268,9 @@ private fun TreeHeader(
         if (checkNeeded) CheckNeeded()
         if (info != null) InfoIcon("group-$tag", infoOpen) { infoOpen = !infoOpen }
     }
-    if (info != null && infoOpen) Text(
-        info,
-        Modifier.fillMaxWidth().padding(start = INDENT * depth + 20.dp, end = 8.dp, bottom = 6.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
-            .padding(horizontal = 10.dp, vertical = 6.dp).testTag("info-group-$tag-text"),
-        style = MaterialTheme.typography.bodySmall,
-    )
+    if (info != null && infoOpen) InfoBox("group-$tag", Modifier.padding(start = INDENT * depth + 20.dp, end = 8.dp, bottom = 4.dp)) {
+        Text(info, style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 /** A triangle pointing right (collapsed) or down (expanded). */

@@ -67,7 +67,7 @@ private val NARROW = 600.dp
 
 /** A drawn x (a text glyph such as U+2715 is missing in the web font: a box, and a font download attempt). */
 @Composable
-private fun CloseCross(color: Color) {
+internal fun CloseCross(color: Color) {
     Canvas(Modifier.size(12.dp).semantics { contentDescription = "Close" }) {
         val w = 1.6.dp.toPx()
         drawLine(color, Offset(0f, 0f), Offset(size.width, size.height), w, StrokeCap.Round)

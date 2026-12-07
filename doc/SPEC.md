@@ -3,6 +3,24 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-07: Final cross-app pass
+
+### Request (coordinator, final cross-app pass over the five apps)
+
+Make PoCoView, ArrView, RotSysView, ksat-chess and ktoy look and behave the same (shared UI conventions).
+Decided by the coordinator: "…" on every menu entry that opens a dialog; ArrView's database groups under
+a "Database" node (as PoCoView's); one info box look, with enough contrast on the dialog background;
+the shared CheckNeeded tag where open items are shown.
+
+### Done
+
+- Menu entries that open a dialog end in "…" (U+2026): menus, Help, user guide, tests.
+- Info box (`InfoBox` in `ui/Info.kt`, the reference): a 1 dp outlineVariant border around the
+  surfaceVariant box, which hardly showed on the dialog background (#E6E6E6 on #EDEDED). The group
+  (i) in the Examples tree uses the same `InfoBox`. No dark theme exists.
+- Widget headers close with the drawn cross (as the notice bar and PoCoView's, ArrView's), not a text "x".
+- Examples: no Database node; only one group of all drawings ("All drawings of small K_n"), so no extra level.
+
 ## 2026-12-06: Decisions on the open points, welcome notice, check needed
 
 Decisions (Manfred, and the coordinator for points 3 to 7):
