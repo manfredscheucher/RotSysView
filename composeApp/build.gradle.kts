@@ -295,6 +295,8 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().con
 
 // the JVM tests use a fresh in-memory preference store (Prefs.jvm.kt), never the real desktop one
 tasks.withType<Test>().configureEach {
+    // no Dock icon and no focus grab on macOS while the UI tests run
+    systemProperty("apple.awt.UIElement", "true")
     systemProperty("rotsysview.prefs", "memory")
     // the sweep over all 22730 drawings of K_7 takes long: only with -PfullSweep
     if (!project.hasProperty("fullSweep")) filter.excludeTestsMatching("*.FullSweepTest")
