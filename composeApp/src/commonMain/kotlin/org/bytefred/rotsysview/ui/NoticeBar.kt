@@ -27,14 +27,14 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 
 /**
- * A slim notice above the canvas (ksat-chess's, the look of ArrView's): one short [text], "Don't show
- * again" and a drawn close button. It blocks nothing (no dialog for what is only information). On a
- * narrow screen the buttons go below the text, so it is never cut off. Test tags `[tag]-bar`,
+ * A slim notice, full width under the menu bar and toolbar (ksat-chess's, the look of ArrView's): one
+ * short [text], "Don't show again" and a drawn close button. It blocks nothing (no dialog for what is
+ * only information). The text is never cut (no line limit, the links stay visible); on a narrow screen
+ * the buttons go below the text. Test tags `[tag]-bar`,
  * `[tag]-text`, `[tag]-dont-show`, `[tag]-close`.
  */
 @Composable
@@ -48,7 +48,7 @@ fun NoticeBar(text: AnnotatedString, onClose: () -> Unit, onDontShowAgain: () ->
             val style = MaterialTheme.typography.bodyMedium
             if (maxWidth >= NARROW) {
                 Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(text, Modifier.weight(1f).testTag("$tag-text"), style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(text, Modifier.weight(1f).testTag("$tag-text"), style = style)
                     buttons()
                 }
             } else {

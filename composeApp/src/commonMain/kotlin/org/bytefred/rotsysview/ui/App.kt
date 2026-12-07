@@ -94,24 +94,24 @@ fun App(
                 MenuBar(state, view, files.open) { dialog = it }
                 ToolBar(state)
                 HorizontalDivider()
+                // information without a dialog: a slim bar, full width under the toolbar (ksat-chess's);
+                // one bar at a time: a sets notice replaces the welcome until it is closed
+                if (showWelcome && state.notice == null) NoticeBar(
+                    welcomeNotice(), onClose = { showWelcome = false },
+                    onDontShowAgain = { savePref(WELCOME_PREF, "off"); showWelcome = false },
+                    tag = "welcome",
+                )
+                state.notice?.let {
+                    NoticeBar(AnnotatedString(it.text), onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) })
+                }
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val wide = when (state.layoutMode) {
                         LayoutMode.LANDSCAPE -> true
                         LayoutMode.PORTRAIT -> false
                         LayoutMode.AUTO -> maxWidth >= WIDE_MIN
                     }
-                    val canvas = @Composable { m: Modifier -> Column(m) {
-                        // information without a dialog: a slim bar above the canvas (ArrView's)
-                        // one bar at a time: a sets notice replaces the welcome until it is closed
-                        if (showWelcome && state.notice == null) NoticeBar(
-                            welcomeNotice(), onClose = { showWelcome = false },
-                            onDontShowAgain = { savePref(WELCOME_PREF, "off"); showWelcome = false },
-                            tag = "welcome",
-                        )
-                        state.notice?.let {
-                            NoticeBar(AnnotatedString(it.text), onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) })
-                        }
-                        Box(Modifier.fillMaxWidth().weight(1f).focusRequester(focus).focusable()) {
+                    val canvas = @Composable { m: Modifier ->
+                        Box(m.focusRequester(focus).focusable()) {
                             // the canvas is composed inside BoxWithConstraints (subcomposition),
                             // so request the initial focus from here, once it is attached
                             // (again after a widget was opened or closed, and after a load or a set
@@ -122,7 +122,7 @@ fun App(
                             }
                             RotSysCanvas(state, view, onInteract = { focus.requestFocus() })
                         }
-                    } }
+                    }
                     val column = @Composable { w: Widget, m: Modifier ->
                         Column(m.touches(state, w)) {
                             WidgetHeader(state, w)

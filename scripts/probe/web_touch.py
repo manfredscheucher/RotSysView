@@ -1,6 +1,7 @@
 """web_cdp.py plus touch and mouse-hold steps (exit edges view check, 2026-12-05):
 {"touchhold": [x, y, ms]} (one finger held still), {"touchdrag": [x0, y0, x1, y1]},
-{"mousehold": [x, y, ms]} (left button held still, then released), {"rclick": [x, y]}.
+{"mousehold": [x, y, ms]} (left button held still, then released), {"rclick": [x, y]},
+{"cdp": "Method", "params": {}}.
 Usage: python3 web_touch.py <debug-port> <out-dir> <steps.json>"""
 import json, os, sys, time
 
@@ -62,6 +63,8 @@ def main():
         elif "eval" in st:
             r = c.call("Runtime.evaluate", expression=st["eval"], returnByValue=True, awaitPromise=True)
             print("eval:", st["eval"][:60], "->", json.dumps(r.get("result", r).get("value", r))[:300])
+        elif "cdp" in st:
+            print("cdp:", st["cdp"], "->", json.dumps(c.call(st["cdp"], **st.get("params", {})))[:300])
         elif "reload" in st:
             c.call("Page.reload")
             c.pump(st["reload"] if isinstance(st["reload"], (int, float)) and st["reload"] is not True else 3)

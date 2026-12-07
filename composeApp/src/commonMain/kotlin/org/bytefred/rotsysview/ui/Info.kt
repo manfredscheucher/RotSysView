@@ -70,18 +70,25 @@ fun InfoRow(
 fun InfoRow(tag: String, text: String, trailing: (@Composable () -> Unit)? = null, header: @Composable RowScope.() -> Unit) =
     InfoRow(tag, header, trailing) { Text(text, style = MaterialTheme.typography.bodySmall) }
 
-/** The "i" in a circle (a glyph in a drawn circle, no icon font), filled while [open]. */
+/**
+ * The "i" in a circle (a glyph in a drawn circle, no icon font), filled while [open]: an 18 dp circle in
+ * a 32 dp touch target (fingers; ArrView's / ktoy's).
+ */
 @Composable
-private fun InfoIcon(tag: String, open: Boolean, onClick: () -> Unit) {
+internal fun InfoIcon(tag: String, open: Boolean, onClick: () -> Unit) {
     val color = MaterialTheme.colorScheme.primary
     Box(
-        Modifier.padding(4.dp).size(18.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
-            .border(1.5.dp, color, CircleShape)
-            .then(if (open) Modifier.background(color) else Modifier)
+        Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = if (open) "Less info" else "More info" }
             .testTag("info-$tag"),
         contentAlignment = Alignment.Center,
     ) {
-        Text("i", color = if (open) MaterialTheme.colorScheme.onPrimary else color, fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 11.sp)
+        Box(
+            Modifier.size(18.dp).border(1.5.dp, color, CircleShape)
+                .then(if (open) Modifier.background(color, CircleShape) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("i", color = if (open) MaterialTheme.colorScheme.onPrimary else color, fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 11.sp)
+        }
     }
 }

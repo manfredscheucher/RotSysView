@@ -1,6 +1,15 @@
 package org.bytefred.rotsysview.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -100,6 +109,39 @@ class AppUiTest {
         waitForIdle()
         onNodeWithTag("welcome-bar").assertDoesNotExist()
         assertEquals("off", loadPref(WELCOME_PREF))
+    }
+
+    /** The notice spans the window under the toolbar, also above the widget columns. */
+    @Test
+    fun noticeBarFullWidth() = runComposeUiTest {
+        val s = state()
+        s.touchWidget(Widget.PROPERTIES)
+        setContent { Box(Modifier.requiredSize(1100.dp, 600.dp)) { App(s) } }
+        waitForIdle()
+        assertEquals(1100.dp, onNodeWithTag("welcome-bar").getUnclippedBoundsInRoot().width)
+    }
+
+    /** The notice text is never cut (no line limit): the Source link stays. */
+    @Test
+    fun noticeBarNeverCut() = runComposeUiTest {
+        val s = state()
+        setContent { Box(Modifier.requiredSize(610.dp, 600.dp)) { App(s) } }
+        waitForIdle()
+        val layouts = mutableListOf<TextLayoutResult>()
+        onNodeWithTag("welcome-text").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue(layouts.single().lineCount >= 3, "lines: ${layouts.single().lineCount}")
+        assertTrue(!layouts.single().hasVisualOverflow)
+        onNodeWithText("Source", substring = true).assertExists()
+    }
+
+    @Test
+    fun infoIconHasA32DpTouchTarget() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        waitForIdle()
+        val b = onNodeWithTag("info-flips").getUnclippedBoundsInRoot()
+        assertEquals(32.dp, b.width)
+        assertEquals(32.dp, b.height)
     }
 
     @Test
@@ -297,13 +339,15 @@ class AppUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples...").performClick()
-        // the reworded heading and, when selected, the derived description
+        // the reworded heading, the row of the derived description (also unselected) and, when
+        // selected, the description itself
         onAllNodesWithTag("check-needed").assertCountEquals(1)
         onNodeWithText("Avoiding C_k and T_k").performScrollTo().performClick()
-        onNodeWithText("n = 20").performScrollTo().performClick()
         onAllNodesWithTag("check-needed").assertCountEquals(2)
+        onNodeWithText("n = 20").performScrollTo().performClick()
+        onAllNodesWithTag("check-needed").assertCountEquals(3)
         onNodeWithText("n = 21, no C_6").performScrollTo().performClick()
-        onAllNodesWithTag("check-needed").assertCountEquals(1)
+        onAllNodesWithTag("check-needed").assertCountEquals(2)
         // a click says why
         onAllNodesWithTag("check-needed")[0].performClick()
         onNodeWithText("check needed: Not yet reviewed by the author").assertExists()

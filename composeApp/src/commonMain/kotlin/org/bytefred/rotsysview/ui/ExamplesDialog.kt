@@ -2,9 +2,9 @@ package org.bytefred.rotsysview.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -160,7 +162,7 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                 TreeHeader(group.title, 0, treeKey(group) in open, group.info, group.id, group.checkNeeded) { ex.toggle(treeKey(group)) }
                 HorizontalDivider()
                 if (treeKey(group) in open) for (set in sets) {
-                    TreeLeaf(leafLabel(set, ex.filter.isNotEmpty()), set.properties.orEmpty(), 1, ex.selected == set) {
+                    TreeLeaf(leafLabel(set, ex.filter.isNotEmpty()), set.properties.orEmpty(), 1, ex.selected == set, set.checkNeeded) {
                         // the same leaf again keeps its (maybe invalid) number field
                         if (ex.selected != set) indexError = false
                         ex.selected = set
@@ -238,8 +240,9 @@ private const val DEFAULT_FAMILY_N = 6
 private val INDENT = 16.dp
 
 /**
- * A clickable, expand/collapse node at [depth] with a drawn arrow (no glyph: the web font lacks them)
- * and, if there is [info], an "i" that unfolds it (test tag `info-group-[tag]`).
+ * A clickable, expand/collapse node at [depth] with a drawn arrow (no glyph: the web font lacks them),
+ * the whole width toggles (ArrView's); [checkNeeded] adds the [CheckNeeded] tag, and [info] an "i"
+ * (test tag `info-group-[tag]`) that unfolds it below the header.
  */
 @Composable
 private fun TreeHeader(
@@ -251,25 +254,29 @@ private fun TreeHeader(
     checkNeeded: Boolean = false,
     onToggle: () -> Unit,
 ) {
-    val header = @Composable {
-        Row(
-            // without an "i", the whole width toggles
-            (if (info == null) Modifier.fillMaxWidth() else Modifier).clickable { onToggle() }
-                .padding(start = INDENT * depth).padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TreeArrow(open)
-            Text(
-                label,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-            if (checkNeeded) CheckNeeded()
-        }
+    var infoOpen by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().clickable { onToggle() }.padding(start = INDENT * depth).padding(vertical = 8.dp).heightIn(min = 32.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TreeArrow(open)
+        Text(
+            label,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            // gives way, so the tag and the "i" stay visible next to a long heading
+            modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp),
+        )
+        if (checkNeeded) CheckNeeded()
+        if (info != null) InfoIcon("group-$tag", infoOpen) { infoOpen = !infoOpen }
     }
-    if (info == null) header()
-    else Box(Modifier.fillMaxWidth().padding(end = 8.dp)) { InfoRow("group-$tag", info) { header() } }
+    if (info != null && infoOpen) Text(
+        info,
+        Modifier.fillMaxWidth().padding(start = INDENT * depth + 20.dp, end = 8.dp, bottom = 6.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp).testTag("info-group-$tag-text"),
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 /** A triangle pointing right (collapsed) or down (expanded). */
@@ -297,7 +304,14 @@ private fun TreeArrow(open: Boolean) {
 
 /** An example leaf: a radio button, its name and its [properties] as small tags; a click selects it. */
 @Composable
-private fun TreeLeaf(name: String, properties: Set<ExampleProperty>, depth: Int, selected: Boolean, onSelect: () -> Unit) {
+private fun TreeLeaf(
+    name: String,
+    properties: Set<ExampleProperty>,
+    depth: Int,
+    selected: Boolean,
+    checkNeeded: Boolean = false,
+    onSelect: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth()
             .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
@@ -307,6 +321,7 @@ private fun TreeLeaf(name: String, properties: Set<ExampleProperty>, depth: Int,
     ) {
         RadioButton(selected = selected, onClick = null)
         Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp))
+        if (checkNeeded) CheckNeeded()
         if (properties.isNotEmpty()) Text(
             ExampleProperty.entries.filter { it in properties }.joinToString(" · ") { it.label },
             Modifier.padding(start = 12.dp).testTag("tags-$name"),
@@ -317,7 +332,7 @@ private fun TreeLeaf(name: String, properties: Set<ExampleProperty>, depth: Int,
 }
 
 /**
- * The info of the selected set: its description (with [CheckNeeded] if not yet approved) and an
+ * The info of the selected set: its description if any (with [CheckNeeded] if not yet approved) and an
  * [InfoRow] (its note, papers, data pages and where its data is from), for a list the member number, typed or with − and + (under a [filter] instead the note
  * that Load keeps the matching members). [onIndex] gets the 0-based member, or null while the typed
  * number is invalid.
@@ -330,10 +345,8 @@ private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, filter:
     ) {
         // what it shows first, where it is from behind the i
         InfoRow("example", {
-            Text(
-                set.description.ifEmpty { if (set.size == 1) "1 rotation system" else "${set.size} rotation systems" },
-                style = MaterialTheme.typography.bodySmall,
-            )
+            // no fallback text: the label already says what it is
+            if (set.description.isNotEmpty()) Text(set.description, style = MaterialTheme.typography.bodySmall)
             if (set.checkNeeded) CheckNeeded()
         }) {
             set.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

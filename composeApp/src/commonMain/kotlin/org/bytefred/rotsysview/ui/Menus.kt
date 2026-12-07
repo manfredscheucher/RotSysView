@@ -186,7 +186,7 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
             MenuButton(state, "View") {
                 MenuItem(state, "Fit", shortcut = "0") { state.requestFit() }
                 MenuItem(state, "Zoom in", shortcut = "+") { view.zoomCenter(ZOOM_STEP) }
-                MenuItem(state, "Zoom out", shortcut = "-") { view.zoomCenter(1 / ZOOM_STEP) }
+                MenuItem(state, "Zoom out", shortcut = "−") { view.zoomCenter(1 / ZOOM_STEP) }
                 HorizontalDivider()
                 for (w in Widget.entries) CheckMenuItem(w.label, w in state.openWidgets) { state.toggleWidget(w) }
                 HorizontalDivider()
