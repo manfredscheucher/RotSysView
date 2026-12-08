@@ -68,6 +68,7 @@ import org.bytefred.rotsysview.core.isConvex
 import org.bytefred.rotsysview.core.isGeneralizedTwisted
 import org.bytefred.rotsysview.core.isHConvex
 import org.bytefred.rotsysview.core.obstruction
+import org.bytefred.rotsysview.core.symmetries
 import kotlin.math.roundToInt
 
 /** The content of a widget (without scrolling; the caller scrolls). */
@@ -122,6 +123,10 @@ private fun PropertiesWidget(state: AppState) {
     ValueRow("natural labeling", yesNo(rs.isNatural), "Vertex 0 sees 1, 2, ..., n-1 in this order.")
     val (lex, _) = remember(rs) { rs.lexmin() }
     ValueRow("lex-min labeling", yesNo(lex == rs), "The lexicographically smallest labeling, as pyrslib's.")
+    InfoRow("symmetries", SYMMETRIES_INFO, trailing = { Text(remember(rs) { rs.symmetries().toString() }, style = MaterialTheme.typography.bodyMedium) }) {
+        Text("Symmetries", style = MaterialTheme.typography.bodyMedium)
+        CheckNeeded()
+    }
     Box(Modifier.padding(top = 8.dp)) {
         InfoRow("classes", { Text("Classes", style = MaterialTheme.typography.titleSmall) }) {
             Text(CLASSES_INFO, style = MaterialTheme.typography.bodySmall)
@@ -371,6 +376,9 @@ internal const val LAYOUT_INFO = "Parameters of the drawing only (iterated Tutte
 
 internal const val FLIP_INFO = "A flip (a, b, c) needs c right after b in the rotation of a and a right after c in the " +
     "rotation of b; it swaps them. Only flips that give a drawable rotation system are listed."
+
+internal const val SYMMETRIES_INFO = "The vertex relabelings that keep every rotation (rotations) or reverse every " +
+    "rotation (mirrored)."
 
 internal const val CLASSES_INFO = "Convex: every triangle has a convex side, a side that contains every edge between " +
     "its vertices. h-convex (hereditarily convex): the convex sides can be chosen nested. Generalized twisted: for " +

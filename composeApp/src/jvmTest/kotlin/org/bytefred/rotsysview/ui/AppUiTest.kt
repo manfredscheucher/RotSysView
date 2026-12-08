@@ -66,6 +66,21 @@ class AppUiTest {
         assertEquals(before, s.rs)
     }
 
+    /** Properties shows the symmetry group; its "i" says what is counted. */
+    @Test
+    fun symmetriesRow() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        s.loadFamily(ExampleFamily.PERFECT_CONVEX, 7)
+        waitForIdle()
+        onNodeWithText("14 (7 rotations, 7 mirrored)").assertExists()
+        onNodeWithTag("info-symmetries").performClick()
+        onNodeWithText(SYMMETRIES_INFO).assertExists()
+        s.loadFamily(ExampleFamily.PERFECT_TWISTED, 7)
+        waitForIdle()
+        onNodeWithText("2 (2 rotations)").assertExists()
+    }
+
     @Test
     fun widgetsStartSetAndMaxWidgets() = runComposeUiTest {
         val s = state()
@@ -339,17 +354,17 @@ class AppUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples…").performClick()
-        // the reworded heading, the row of the unreviewed example (also unselected) and, when
-        // selected, its details
-        onAllNodesWithTag("check-needed").assertCountEquals(1)
+        // the Symmetries row of Properties (behind the dialog), the reworded heading, the row of the
+        // unreviewed example (also unselected) and, when selected, its details
+        onAllNodesWithTag("check-needed").assertCountEquals(2)
         onNodeWithText("Avoiding C_k and T_k").performScrollTo().performClick()
-        onAllNodesWithTag("check-needed").assertCountEquals(2)
-        onNodeWithText("n = 20").performScrollTo().performClick()
         onAllNodesWithTag("check-needed").assertCountEquals(3)
+        onNodeWithText("n = 20").performScrollTo().performClick()
+        onAllNodesWithTag("check-needed").assertCountEquals(4)
         onNodeWithText("n = 21, no C_6").performScrollTo().performClick()
-        onAllNodesWithTag("check-needed").assertCountEquals(2)
+        onAllNodesWithTag("check-needed").assertCountEquals(3)
         // a click says why
-        onAllNodesWithTag("check-needed")[0].performClick()
+        onAllNodesWithTag("check-needed")[2].performClick()
         onNodeWithText("check needed: Not yet reviewed by the author").assertExists()
     }
 

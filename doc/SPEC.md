@@ -3,6 +3,45 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-08: Symmetries in Properties
+
+### Request (Manfred, uniform for ArrView, PoCoView, RotSysView)
+
+"kannst du bitte symmetries auch dazu geben bei properties? das fehlt aktuell sowohl pocoview als auch
+arrview bzw auch rotsys - symmetrien automorphismen graphen gruppen ordnung in pyotlib".
+
+### Spec (shared)
+
+- One row "Symmetries" in Properties: `12 (6 rotations, 6 mirrored)`, only rotations `3 (3 rotations)`,
+  trivial `1`; an (i) with one sentence on what is counted.
+- Counted: the relabelings of the elements that map the object to itself ("rotations") or to its mirror
+  image ("mirrored"), split as pyotlib's `SmallLambda.getLexMinSymmetries`; each automorphism once, not
+  once per starting flag. Lazy/cached, no UI freeze for the largest examples. Tests with known values and
+  against brute force; Help/user guide one line; new text "check needed".
+
+### Decisions (RotSysView)
+
+- Rotation systems: rotations = vertex relabelings keeping every rotation, mirrored = relabelings
+  mapping the system to its mirror image (all rotations reversed); the total is their sum (pyotlib's).
+- Computed over the natural labelings of the lex-min search (`a, b`, then the rotation of a after b;
+  for the mirror image the reversed rotation), compared with the natural form of the system. For n >= 3
+  a relabeling is fixed by the images of 0 and 1, so each is counted once; O(n^4), all bundled examples
+  (n <= 23) together take about 0.1 s, so it is computed synchronously (`remember(rs)`), no "...".
+- n <= 3: the system is its own mirror image, so every relabeling counts as both (pyotlib's double
+  count; also the symmetries of the drawing on the sphere): n = 1 `2 (1 rotation, 1 mirrored)`,
+  n = 2 `4 (2 rotations, 2 mirrored)`, n = 3 `12 (6 rotations, 6 mirrored)`.
+- One rotation (and some mirrored): `2 (1 rotation, 1 mirrored)`, singular "rotation".
+- Shown for drawable systems only, after "lex-min labeling", as the other labeling rows (a
+  non-drawable system shows only its obstruction).
+- Known values (tests): C_n `2n (n rotations, n mirrored)` for n = 4..24; T_4 = C_4 relabeled;
+  T_n `2 (2 rotations)` for n >= 5 (i -> n-1-i, T_n is not its own mirror image); K_4 with one
+  crossing 8, without 24 (the tetrahedron); brute force over all n! relabelings for all drawings of
+  K_4..K_6, T_4..T_7 and random pre-rotation systems. The larger bundled examples are all `1`, except
+  n8-unlucky, n10-unlucky, n8-HC-not-extendable-2n-3 and n5-not-convex-1 `2 (1 rotation, 1 mirrored)`,
+  n5-not-convex-2 `2 (2 rotations)`, n6-not-hconvex `4 (2 rotations, 2 mirrored)`.
+- Code: `Symmetries`, `RotationSystem.symmetries()` in `core/Properties.kt`, `SymmetriesTest`,
+  `AppUiTest.symmetriesRow`; row and (i) text `SYMMETRIES_INFO` in `ui/Widgets.kt`, one Help paragraph.
+
 ## 2026-12-08: Example links
 
 ### Request (Manfred, uniform for ArrView, PoCoView, RotSysView, ksat-chess)

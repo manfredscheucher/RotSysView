@@ -229,3 +229,57 @@ fun RotationSystem.flipped(flip: Flip): RotationSystem {
 
 /** The flips whose result is drawable (Manfred, 2026-11-19: only those are offered). */
 fun RotationSystem.validFlips(): List<Flip> = flipCandidates().filter { flipped(it).isDrawable }
+
+/**
+ * The symmetry group of a rotation system, split as pyotlib's `getLexMinSymmetries`: [rotations]
+ * vertex relabelings keep every rotation, [mirrored] ones reverse every rotation (map the system to
+ * its mirror image). For n <= 3 the system is its own mirror image, so every relabeling counts in both.
+ */
+data class Symmetries(val rotations: Int, val mirrored: Int) {
+    val order: Int get() = rotations + mirrored
+
+    /** `12 (6 rotations, 6 mirrored)`, `3 (3 rotations)`, `1` (the uniform text of ArrView, PoCoView, RotSysView). */
+    override fun toString(): String {
+        if (order == 1) return "1"
+        val rot = if (rotations == 1) "1 rotation" else "$rotations rotations"
+        return if (mirrored == 0) "$order ($rot)" else "$order ($rot, $mirrored mirrored)"
+    }
+}
+
+/**
+ * The [Symmetries] over the natural labelings of the lex-min search: a relabeling that keeps (or
+ * reverses) every rotation is determined by the images of 0 and 1 (n >= 3), so it is one labeling
+ * "a, b, then the rotation of a after b" that maps the system (or its mirror image) onto its natural
+ * form. Each relabeling is counted once; O(n^4) at most.
+ */
+fun RotationSystem.symmetries(): Symmetries {
+    if (n <= 1) return Symmetries(1, 1)
+    val target = sub(listOf(0) + rows[0])
+    val mirror = mirrored()
+    var rotations = 0
+    var mirrored = 0
+    for (a in 0 until n) for (b in 0 until n) {
+        if (a == b) continue
+        val line = rows[a]
+        val k0 = line.indexOf(b)
+        val rest = line.subList(k0 + 1, line.size) + line.subList(0, k0)
+        if (relabelsTo(listOf(a, b) + rest, target)) rotations++
+        if (mirror.relabelsTo(listOf(a, b) + rest.reversed(), target)) mirrored++
+    }
+    return Symmetries(rotations, mirrored)
+}
+
+/** Whether `sub(perm)` (perm a permutation of all vertices) equals [target], without building it. */
+private fun RotationSystem.relabelsTo(perm: List<Int>, target: RotationSystem): Boolean {
+    val inv = IntArray(n)
+    perm.forEachIndexed { i, v -> inv[v] = i }
+    val k = n - 1
+    for (i in 0 until n) {
+        val row = rows[perm[i]]
+        val want = target.rows[i]
+        // the relabeled row as a cyclic order, compared from the position of want[0]
+        val start = row.indexOfFirst { inv[it] == want[0] }
+        for (j in 0 until k) if (inv[row[(start + j) % k]] != want[j]) return false
+    }
+    return true
+}

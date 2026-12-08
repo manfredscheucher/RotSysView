@@ -111,8 +111,12 @@ private val GENERAL_TEXT = listOf(
 private const val EXAMPLE_LINK_TEXT = "On the web, the address of the page names the example shown (?example=<name>, " +
     "&number=<k> for member k of a set, &n=<n> for C_n and T_n), so it can be shared as a link to that example."
 
+/** The Symmetries row of Properties (2026-12-08). */
+private const val SYMMETRIES_TEXT = "Symmetries (in Properties): how many vertex relabelings keep every rotation " +
+    "(rotations) or reverse every rotation (mirrored), e.g. 12 (6 rotations, 6 mirrored)."
+
 /** Paragraphs not yet approved by Manfred (doc/CHECK_NEEDED.md). */
-private val CHECK_NEEDED_HELP = setOf(EXAMPLE_LINK_TEXT)
+private val CHECK_NEEDED_HELP = setOf(EXAMPLE_LINK_TEXT, SYMMETRIES_TEXT)
 
 private val VISUALIZATION_TEXT = listOf(
     "Every crossing becomes a vertex (the planarization). Settings > Planarization chooses how the order of the " +
@@ -133,6 +137,7 @@ private val WIDGETS_TEXT = listOf(
         "and hide them.",
     "Properties: n, crossings, flips, drawable, crossing-maximal (every K4 crossed), naturally or lex-min " +
         "labeled, convex, h-convex, generalized twisted, and the size of the planarization.",
+    SYMMETRIES_TEXT,
     "Encoding: the rotations and the JSON line; edit them and press Apply. Relabel switches to the lex-min labeling.",
     "Crossings: every crossing pair and the crossings per edge; pointing at one highlights its edges.",
     "Flips: the possible flips; click one to flip, pointing at one highlights its edges and faces.",

@@ -20,7 +20,7 @@ Single module `composeApp`, package `org.bytefred.rotsysview`; `core/` is pure K
 | File | Content | From |
 |---|---|---|
 | `RotationSystem.kt` | rows, `sees`, crossings, lex-min, perfect C_n / T_n | pyrslib `RotationSystem.py`, rotsys-sat |
-| `Properties.kt` | patterns (obstructions, convex, h-convex, gen. twisted), crossings, flips | rotsys-sat `rotsys.py`, pyrslib `enum_flips.py` |
+| `Properties.kt` | patterns (obstructions, convex, h-convex, gen. twisted), crossings, flips, symmetries | rotsys-sat `rotsys.py`, pyrslib `enum_flips.py` |
 | `FaceRouting.kt` | planarization by routing (default) | new (see SPEC) |
 | `SatPlanarization.kt` | planarization by SAT (CaDiCaL) | rotsys-sat `rotsys_draw.sage` |
 | `Planarization.kt` | planarization by search, planarity test | pyrslib `draw2.sage` |
