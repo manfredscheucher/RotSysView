@@ -115,14 +115,14 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
     fun load() {
         ex.family?.let { f ->
             val n = ex.nOf(f)
-            state.leave { state.load("${f.id}-n$n", f.generate(n)); close() }
+            state.leave { state.loadFamily(f, n); close() }
             return
         }
         val set = ex.selected ?: return
         val filter = ex.filter.toSet()
         if (set.size == 1 || filter.isEmpty()) {
             // the whole set, shown at member i (< > steps through it)
-            state.leave { state.loadSet(set.name, RsSet(set.size, set::rotationSystem), ex.indexOf(set)); close() }
+            state.leave { state.loadSet(set.name, RsSet(set.size, set::rotationSystem), ex.indexOf(set), ExampleUrl(set.name)); close() }
             return
         }
         state.leave { state.loadMatching(set, filter, filterText(filter)); close() }
@@ -229,7 +229,7 @@ private fun FamilyDetails(state: AppState, f: ExampleFamily, n: Int, onN: (Int?)
 }
 
 /** The n a family starts with. */
-private const val DEFAULT_FAMILY_N = 6
+internal const val DEFAULT_FAMILY_N = 6
 
 /** Indentation per tree level. */
 private val INDENT = 16.dp

@@ -91,6 +91,9 @@ members. Choosing an entry, its n or member computes nothing; only Load does. Cl
 holds the selected entry clears the selection. The dialog remembers its state while the app runs.
 The yellow box at the bottom has a mail address for sending interesting rotation systems or feedback.
 
+On the web, the address names the loaded example (`?example=n6-all&number=12`, `?example=perfect-convex&n=7`),
+so it can be shared as a link to it (check needed).
+
 Some large examples cannot be drawn in time (see [Drawing problems](#drawing-problems)).
 
 ![Examples dialog](img/examples.png)

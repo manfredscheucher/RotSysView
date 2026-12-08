@@ -11,3 +11,5 @@ Manfred approves an item; then the marker and its line here go.
 | `examples/empty-triangles/n11-hconvex-75-empty-triangles.json` | Label "n = 11" and its group | Not in a paper; only its tags are computed (75 empty triangles and its group Empty triangles only by the file name) |
 | `examples/empty-triangles/n12-hconvex-92-empty-triangles.json` | Label "n = 12" and its group | Not in a paper; only its tags are computed (92 empty triangles and its group Empty triangles only by the file name) |
 | `examples/avoiding/n20-hconvex-no-C6.json` | Label "n = 20" and its group | Not in the paper; only its tags are computed (no C_6 and so its group only by the file name) |
+| Help > General, last paragraph; USER_GUIDE "Load rotation systems" | Sentence on the example links (`?example=...`) | New text (2026-12-08), written by Claude |
+| Toolbar status notes of a bad link | "No member <k> in <name>, showing member 1", "No n = <v> for <family>, showing n = 6" | Wording by Claude ("Example not found: <name>" is the spec's); status notes carry no tag |

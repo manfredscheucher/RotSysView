@@ -3,6 +3,48 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-08: Example links
+
+### Request (Manfred, uniform for ArrView, PoCoView, RotSysView, ksat-chess)
+
+"wenn example geöffnet wird ... so nen code oben in der url, bzw auch damit man über nen vorgegebenen
+code direkt zum beispiel kommt bzw sonst dialog wenn nicht vorhanden ... für alle einheitlich". Later:
+"dass eine example datei mehrere beinhalten kann, bzw dass familien auch konstruiert werden, da machst
+dann sowas wie example=family&parameter=value ... bzw bei den dateien mit mehreren examples (fest) sowas
+wie &number=xy".
+
+### Spec (the shared one of the four apps)
+
+- Web only: `?example=<name>` (the bundled example's `"name"`), `&number=<k>` for member k (1-based, as
+  in the toolbar's "k / m") of a set of several; generated families `?example=<family id>&<param>=<value>`.
+- Loading an example (Examples dialog) or stepping with < > writes the link with `history.replaceState`
+  (no reload, no history entry; path, hash and other parameters stay).
+- A link at start opens that example instead of the start example; a bad `number` (or family parameter)
+  opens member 1 (the default) with a short note; an unknown name: note "Example not found: <name>" and
+  the Examples dialog.
+- Anything that is no example (file, import, edits that change the rotation system) removes the link;
+  the start example leaves the address clean.
+- Bundled names and family ids share one namespace and must not collide (test).
+
+### Decisions (RotSysView)
+
+- Families: `?example=perfect-convex&n=7`, `?example=perfect-twisted&n=9` (the ids `ExampleFamily.id`,
+  the parameter `n` as the dialog's "n:"); default n = 6 as in the dialog; one member, so no `number`.
+  The loaded name `perfect-convex-n7` is not a link.
+- Edits that remove the link: flips, Apply in Encoding, Relabel (all change the rotation system). The
+  link is derived from the state: shown member unmodified, so undoing back to the example (or flipping
+  back) brings the link back; Make outer face and settings keep it. A member edited earlier and stepped
+  to again has no link.
+- A list loaded under a filter ("n6-all (h-convex)") has no link: its "k / m" numbers are not the
+  file's, and the spec has no filter parameter.
+- A link opens as the start: no undo step back to the start example.
+- Unknown name: the start example stays and the address loses the bad `example` (it names what is shown).
+- The address bar keys `example`, `number`, `n` belong to the link; other parameters stay untouched.
+- Notes in the toolbar status: "Example not found: <name>", "No member <k> in <name>, showing member 1",
+  "No n = <v> for <family>, showing n = 6".
+- Code: `ui/ExampleUrl.kt` (parse/format, `AddressBar` seam: `location.search` + `replaceState` on
+  JS, none on the JVM), `AppState.exampleUrl` / `openExampleUrl`, `App(addressBar = ...)`.
+
 ## 2026-12-08: No "Widgets" label in the toolbar
 
 - Manfred: "lösch das 'widgets' oben aus der leiste, das interessiert keinen". The label before the

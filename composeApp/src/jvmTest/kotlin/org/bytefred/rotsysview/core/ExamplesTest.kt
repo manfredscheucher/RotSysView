@@ -22,6 +22,13 @@ class ExamplesTest {
         for (g in Examples.groups) Examples.inGroup(g).map { it.n }.let { assertEquals(it.sorted(), it, g.id) }
     }
 
+    /** Example names and family ids are one namespace (the links `?example=<name or id>`): unique. */
+    @Test
+    fun namesAndFamilyIdsAreUnique() {
+        val all = Examples.sets.map { it.name } + ExampleFamily.entries.map { it.id }
+        assertEquals(all.size, all.toSet().size, all.groupBy { it }.filterValues { it.size > 1 }.keys.toString())
+    }
+
     @Test
     fun groupsByProperty() {
         // by property, never by source (Manfred, 2026-12-05); the most basic first

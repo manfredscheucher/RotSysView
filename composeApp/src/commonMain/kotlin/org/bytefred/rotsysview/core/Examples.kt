@@ -64,6 +64,9 @@ enum class ExampleFamily(
     val link: ExampleLink get() = ExampleLink("Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "https://arxiv.org/abs/2504.02650")
     val id: String get() = name.lowercase().replace('_', '-')
 
+    /** The name of the member for [n] (the loaded name). */
+    fun nameOf(n: Int): String = "$id-n$n"
+
     fun generate(n: Int): RotationSystem {
         generations++
         return build(n)
@@ -73,6 +76,9 @@ enum class ExampleFamily(
         /** How often [generate] ran (the tests check that choosing in the dialog generates nothing). */
         internal var generations = 0
             private set
+
+        /** The family with the given [id] (its link's `example`), or null. */
+        fun byId(id: String): ExampleFamily? = entries.firstOrNull { it.id == id }
     }
 }
 

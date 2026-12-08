@@ -2,6 +2,7 @@ package org.bytefred.rotsysview.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -43,7 +44,7 @@ fun HelpDialog(page: HelpPage, onDismiss: () -> Unit) {
                         Paragraph(SHORTCUTS_NOTE)
                     }
                     HelpPage.FURTHER_READING -> for ((line, url) in FURTHER_READING) ReadingLine(line, url, MaterialTheme.typography.bodyLarge)
-                    else -> for (text in helpText(page)) Paragraph(text)
+                    else -> for (text in helpText(page)) Paragraph(text, checkNeeded = text in CHECK_NEEDED_HELP)
                 }
             }
         }
@@ -60,8 +61,18 @@ internal fun helpText(page: HelpPage): List<String> = when (page) {
     HelpPage.FURTHER_READING -> FURTHER_READING.map { it.first }
 }
 
+/** A paragraph; [checkNeeded]: not yet approved by Manfred (the amber tag right after its text). */
 @Composable
-private fun Paragraph(text: String) = Text(text, style = MaterialTheme.typography.bodyLarge)
+private fun Paragraph(text: String, checkNeeded: Boolean = false) {
+    if (!checkNeeded) {
+        Text(text, style = MaterialTheme.typography.bodyLarge)
+        return
+    }
+    Row {
+        TightText(text, Modifier.weight(1f, fill = false), MaterialTheme.typography.bodyLarge)
+        CheckNeeded()
+    }
+}
 
 /** A shortcut: the key in bold, then what it does. */
 @Composable
@@ -93,7 +104,15 @@ private val GENERAL_TEXT = listOf(
     "The Rotation system menu has Examples…, Import… and Export… (text), Open file…, Save file… and " +
         "Export SVG…; a set of several systems: < > in the toolbar or PageUp / PageDown step through it. Undo " +
         "and Redo are in the Edit menu.",
+    EXAMPLE_LINK_TEXT,
 )
+
+/** The example links (web, 2026-12-08). */
+private const val EXAMPLE_LINK_TEXT = "On the web, the address of the page names the example shown (?example=<name>, " +
+    "&number=<k> for member k of a set, &n=<n> for C_n and T_n), so it can be shared as a link to that example."
+
+/** Paragraphs not yet approved by Manfred (doc/CHECK_NEEDED.md). */
+private val CHECK_NEEDED_HELP = setOf(EXAMPLE_LINK_TEXT)
 
 private val VISUALIZATION_TEXT = listOf(
     "Every crossing becomes a vertex (the planarization). Settings > Planarization chooses how the order of the " +

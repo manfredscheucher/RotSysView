@@ -22,6 +22,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -56,6 +57,8 @@ private const val WIDE_CANVAS_WEIGHT = 2f
  * it was turned off).
  * [closeRequests] counts the desktop window's close requests (and Cmd+Q): each one asks "Save
  * changes?" if there are unsaved changes, then calls [onClose].
+ * [addressBar] (the web's): `?example=<name>&i=<i>` opens that example at start (an unknown name the
+ * Examples dialog), and the address follows the example shown ([AppState.exampleUrl]).
  */
 @Composable
 fun App(
@@ -64,9 +67,14 @@ fun App(
     initialDialog: DialogKind? = null,
     closeRequests: Int = 0,
     onClose: () -> Unit = {},
+    addressBar: AddressBar? = platformAddressBar,
 ) {
     RotSysViewTheme { ProvideMonoStyle {
         val state = remember { initialState ?: AppState() }
+        val exampleFound = remember { addressBar == null || state.openExampleUrl(addressBar.search) }
+        if (addressBar != null) LaunchedEffect(state) {
+            snapshotFlow { state.exampleUrl }.collect { addressBar.search = withExampleUrl(addressBar.search, it) }
+        }
         // the display settings are stored while the app is shown
         LaunchedEffect(state) { state.keepDisplayPrefs() }
         LaunchedEffect(closeRequests) {
@@ -82,7 +90,7 @@ fun App(
         // they are ignored while a text field has focus or a menu is open (Escape closes the menu),
         // except Ctrl+O and Ctrl+S (else the browser would open or save the page)
         var dialog by remember {
-            mutableStateOf(initialDialog ?: DialogKind.NONE)
+            mutableStateOf(initialDialog ?: if (exampleFound) DialogKind.NONE else DialogKind.EXAMPLES)
         }
         // the start notice (until 2026-12-05 the Welcome dialog), as ksat-chess's
         var showWelcome by remember { mutableStateOf(initialDialog == null && loadPref(WELCOME_PREF) != "off") }

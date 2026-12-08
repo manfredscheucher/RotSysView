@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.bytefred.rotsysview.core.DrawStyle
+import org.bytefred.rotsysview.core.ExampleFamily
 import org.bytefred.rotsysview.core.ExampleProperty
 import org.bytefred.rotsysview.core.ExampleSet
 import org.bytefred.rotsysview.core.Examples
@@ -92,6 +93,7 @@ private class HistoryEntry(
     val set: RsSet,
     val setIndex: Int,
     val edits: Map<Int, RotationSystem>,
+    val example: ExampleUrl?,
 )
 
 /** What a drawing is computed from; equal keys give equal drawings (the layout cache). */
@@ -128,6 +130,19 @@ class AppState(
     private var savedEdits by mutableStateOf<Map<Int, RotationSystem>>(emptyMap())
 
     private val loaded: RotationSystem get() = rsSet[setIndex]
+
+    /**
+     * The link of the loaded example (Examples dialog or a link) without its member; null for the start
+     * example, files, imports and filtered lists.
+     */
+    private var example by mutableStateOf<ExampleUrl?>(null)
+
+    /**
+     * The web address of what is shown: the loaded example, unmodified, with its member if it is a set
+     * of several; null for anything else (the address then has no example).
+     */
+    val exampleUrl: ExampleUrl?
+        get() = example?.takeIf { rs == loaded }?.let { if (rsSet.size > 1) it.copy(params = it.params + (NUMBER_PARAM to "${setIndex + 1}")) else it }
 
     val title: String
         get() {
@@ -482,7 +497,7 @@ class AppState(
 
     // ---- editing -----------------------------------------------------------------------
 
-    private fun snapshot() = HistoryEntry(rs, name, outerKey, rsSet, setIndex, edits)
+    private fun snapshot() = HistoryEntry(rs, name, outerKey, rsSet, setIndex, edits, example)
 
     private fun restore(e: HistoryEntry) {
         rs = e.rs
@@ -491,6 +506,7 @@ class AppState(
         rsSet = e.set
         setIndex = e.setIndex
         edits = e.edits
+        example = e.example
         clearHighlights()
         relayout()
     }
@@ -538,7 +554,7 @@ class AppState(
         status = null
     }
 
-    fun load(name: String, rs: RotationSystem) = loadSet(name, RsSet.of(listOf(rs)))
+    fun load(name: String, rs: RotationSystem, example: ExampleUrl? = null) = loadSet(name, RsSet.of(listOf(rs)), example = example)
 
     /** The notice shown above the canvas (after a load of several rotation systems), or null. */
     var notice by mutableStateOf<Notice?>(null)
@@ -550,7 +566,8 @@ class AppState(
         notice = null
     }
 
-    fun loadSet(name: String, set: RsSet, start: Int = 0) {
+    /** Loads [set] at member [start]; [example]: the example's link (without its member), the web address names it. */
+    fun loadSet(name: String, set: RsSet, start: Int = 0, example: ExampleUrl? = null) {
         require(start in 0 until set.size) { "no member ${start + 1} in ${set.size}" }
         // a notice about the previous load is stale now
         notice = if (set.size > 1 && loadPref(SETS_NOTICE_PREF) != "off") {
@@ -559,7 +576,7 @@ class AppState(
         undoStack.addLast(snapshot())
         redoStack.clear()
         updateUndoFlags()
-        restore(HistoryEntry(set[start], name, null, set, start, emptyMap()))
+        restore(HistoryEntry(set[start], name, null, set, start, emptyMap(), example))
         savedEdits = emptyMap()
         drafts.clear()
         status = null
@@ -588,6 +605,42 @@ class AppState(
             loadSet("${set.name} ($filterText)", RsSet(members.size) { set.rotationSystem(members[it]) })
         }
     }
+
+    /**
+     * Opens the example a link names ([parseExampleUrl] of the address' [search]) instead of the start
+     * example, as the start (no undo step). A `number` that is no number or out of range shows member 1,
+     * a family's `n` likewise its default n, each with a note. Returns false if the name is no example
+     * (a note says so, the caller opens the Examples dialog), true otherwise, also if [search] names none.
+     */
+    fun openExampleUrl(search: String): Boolean {
+        val url = parseExampleUrl(search) ?: return true
+        val set = Examples.byName(url.name)
+        val family = ExampleFamily.byId(url.name)
+        when {
+            set != null -> {
+                val number = url.number?.toIntOrNull()?.takeIf { it in 1..set.size }
+                loadSet(set.name, RsSet(set.size, set::rotationSystem), (number ?: 1) - 1, ExampleUrl(set.name))
+                if (url.number != null && number == null) showNote("No member ${url.number} in ${set.name}, showing member 1")
+            }
+            family != null -> {
+                val given = url.params[FAMILY_N_PARAM]
+                val n = given?.toIntOrNull()?.takeIf { it in family.minN..family.maxN }
+                loadFamily(family, n ?: DEFAULT_FAMILY_N)
+                if (given != null && n == null) showNote("No n = $given for ${family.id}, showing n = $DEFAULT_FAMILY_N")
+            }
+            else -> {
+                showNote("Example not found: ${url.name}")
+                return false
+            }
+        }
+        undoStack.clear()
+        updateUndoFlags()
+        return true
+    }
+
+    /** Generates and loads member [n] of [family] (its link `?example=<id>&n=<n>`). */
+    fun loadFamily(family: ExampleFamily, n: Int) =
+        load(family.nameOf(n), family.generate(n), ExampleUrl(family.id, mapOf(FAMILY_N_PARAM to "$n")))
 
     fun showSet(index: Int) {
         if (index !in 0 until rsSet.size || index == setIndex) return
