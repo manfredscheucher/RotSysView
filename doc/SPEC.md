@@ -3,6 +3,11 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-08: No "Widgets" label in the toolbar
+
+- Manfred: "lösch das 'widgets' oben aus der leiste, das interessiert keinen". The label before the
+  widget chips is gone; the chips stay.
+
 ## 2026-12-07: Cross-app pass, coordinator decisions
 
 - Number fields in PoCoView's look: inline "label:" (Max. widgets, Max. iterations, eps, family "n:"
