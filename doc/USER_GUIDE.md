@@ -177,7 +177,7 @@ The Properties widget shows the number of crossings and of possible flips in lar
 | crossing-maximal | every K4 has a crossing; the number of K4s in brackets |
 | natural labeling | vertex 0 has the rotation 1, 2, ..., n-1 |
 | lex-min labeling | the system is in pyrslib's lex-min labeling |
-| Symmetries | how many vertex relabelings keep every rotation (rotations) or reverse every rotation (mirrored), e.g. `12 (6 rotations, 6 mirrored)` (check needed) |
+| symmetries | how many vertex relabelings keep every rotation (rotations) or reverse every rotation (mirrored), e.g. `12 (6 rotations, 6 mirrored)` (check needed) |
 
 Classes (yes or no): convex, h-convex, generalized twisted (the forbidden configurations of
 rotsys-sat). Below, once the drawing is there, the size of the planarization: vertices, edges, faces.

@@ -124,7 +124,7 @@ private fun PropertiesWidget(state: AppState) {
     val (lex, _) = remember(rs) { rs.lexmin() }
     ValueRow("lex-min labeling", yesNo(lex == rs), "The lexicographically smallest labeling, as pyrslib's.")
     InfoRow("symmetries", SYMMETRIES_INFO, trailing = { Text(remember(rs) { rs.symmetries().toString() }, style = MaterialTheme.typography.bodyMedium) }) {
-        Text("Symmetries", style = MaterialTheme.typography.bodyMedium)
+        Text("symmetries", style = MaterialTheme.typography.bodyMedium)
         CheckNeeded()
     }
     Box(Modifier.padding(top = 8.dp)) {
@@ -377,8 +377,8 @@ internal const val LAYOUT_INFO = "Parameters of the drawing only (iterated Tutte
 internal const val FLIP_INFO = "A flip (a, b, c) needs c right after b in the rotation of a and a right after c in the " +
     "rotation of b; it swaps them. Only flips that give a drawable rotation system are listed."
 
-internal const val SYMMETRIES_INFO = "The vertex relabelings that keep every rotation (rotations) or reverse every " +
-    "rotation (mirrored)."
+internal const val SYMMETRIES_INFO = "The relabelings of the vertices that map the rotation system to itself (rotations) " +
+    "or to its mirror image, every rotation reversed (mirrored)."
 
 internal const val CLASSES_INFO = "Convex: every triangle has a convex side, a side that contains every edge between " +
     "its vertices. h-convex (hereditarily convex): the convex sides can be chosen nested. Generalized twisted: for " +

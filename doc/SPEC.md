@@ -39,6 +39,9 @@ arrview bzw auch rotsys - symmetrien automorphismen graphen gruppen ordnung in p
   K_4..K_6, T_4..T_7 and random pre-rotation systems. The larger bundled examples are all `1`, except
   n8-unlucky, n10-unlucky, n8-HC-not-extendable-2n-3 and n5-not-convex-1 `2 (1 rotation, 1 mirrored)`,
   n5-not-convex-2 `2 (2 rotations)`, n6-not-hconvex `4 (2 rotations, 2 mirrored)`.
+- Aligned with ArrView and PoCoView (cross-app review): label case as the neighbouring rows ("symmetries"),
+  the (i) as one sentence "The ... that map ... to itself (rotations) or to its mirror image
+  (mirrored).", the in-app "check needed" tag in the row, (i) test tag `info-symmetries`.
 - Code: `Symmetries`, `RotationSystem.symmetries()` in `core/Properties.kt`, `SymmetriesTest`,
   `AppUiTest.symmetriesRow`; row and (i) text `SYMMETRIES_INFO` in `ui/Widgets.kt`, one Help paragraph.
 
