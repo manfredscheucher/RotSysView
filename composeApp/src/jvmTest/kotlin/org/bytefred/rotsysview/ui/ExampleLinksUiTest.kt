@@ -2,6 +2,7 @@ package org.bytefred.rotsysview.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -130,7 +131,7 @@ class ExampleLinksUiTest {
             val u = state()
             assertTrue(u.openExampleUrl("?example=perfect-convex&n=$n"))
             assertEquals(ExampleFamily.PERFECT_CONVEX.generate(DEFAULT_FAMILY_N), u.rs)
-            assertEquals("No n = $n for perfect-convex, showing n = $DEFAULT_FAMILY_N", u.status?.text)
+            assertEquals("perfect-convex: no n = $n, showing n = $DEFAULT_FAMILY_N", u.status?.text)
             assertEquals(ExampleUrl("perfect-convex", mapOf("n" to "$DEFAULT_FAMILY_N")), u.exampleUrl)
         }
         // the loaded name is no link
@@ -144,19 +145,19 @@ class ExampleLinksUiTest {
         setContent { App(s, addressBar = bar) }
         waitForIdle()
         assertEquals(0, s.setIndex)
-        assertEquals("No member 999 in n6-all, showing member 1", s.status?.text)
+        assertEquals("n6-all has no number 999, showing number 1", s.status?.text)
         // the address names what is shown
         assertEquals("?example=n6-all&number=1", bar.search)
         for (i in listOf("0", "x", "")) {
             val t = state()
             assertTrue(t.openExampleUrl("?example=n5-all&number=$i"))
             assertEquals(0, t.setIndex)
-            assertEquals("No member $i in n5-all, showing member 1", t.status?.text)
+            assertEquals("n5-all has no number $i, showing number 1", t.status?.text)
         }
         // a single example has member 1 only
         val u = state()
         u.openExampleUrl("?example=n8-unlucky&number=2")
-        assertEquals("No member 2 in n8-unlucky, showing member 1", u.status?.text)
+        assertEquals("n8-unlucky has no number 2, showing number 1", u.status?.text)
         assertEquals(ExampleUrl("n8-unlucky"), u.exampleUrl)
     }
 
@@ -166,11 +167,15 @@ class ExampleLinksUiTest {
         val bar = FakeAddressBar("?example=no-such-example&number=2")
         setContent { App(s, addressBar = bar) }
         waitForIdle()
-        assertEquals("Example not found: no-such-example", s.status?.text)
         onNodeWithText("Load").assertIsDisplayed()
+        // the notice is in the dialog (the status line is behind it) and goes with it
+        onNodeWithTag("examples-notice").assertTextEquals("Example not found: no-such-example")
         // the start example is shown, so the address names none
         assertEquals("", bar.search)
         assertEquals(Examples.start.rotationSystem(), s.rs)
+        onNodeWithText("Cancel").performClick()
+        waitForIdle()
+        assertNull(s.examplesNotice)
     }
 
     @Test

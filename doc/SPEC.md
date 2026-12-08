@@ -40,8 +40,10 @@ wie &number=xy".
 - A link opens as the start: no undo step back to the start example.
 - Unknown name: the start example stays and the address loses the bad `example` (it names what is shown).
 - The address bar keys `example`, `number`, `n` belong to the link; other parameters stay untouched.
-- Notes in the toolbar status: "Example not found: <name>", "No member <k> in <name>, showing member 1",
-  "No n = <v> for <family>, showing n = 6".
+- Notes (cross-app alignment 2026-12-08, same in ArrView, PoCoView, RotSysView, ksat-chess): in the
+  toolbar status "<name> has no number <k>, showing number 1", "<family>: no n = <v>, showing n = 6";
+  "Example not found: <name>" as a line at the top of the Examples dialog (`examples-notice`), since the
+  full-size dialog covers the status line; it goes when the dialog closes. An empty `example=` is no link.
 - Code: `ui/ExampleUrl.kt` (parse/format, `AddressBar` seam: `location.search` + `replaceState` on
   JS, none on the JVM), `AppState.exampleUrl` / `openExampleUrl`, `App(addressBar = ...)`.
 

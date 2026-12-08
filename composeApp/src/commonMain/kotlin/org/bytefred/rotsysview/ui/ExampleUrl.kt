@@ -24,10 +24,10 @@ interface AddressBar {
 /** The address bar on the web, null elsewhere (no links there). */
 expect val platformAddressBar: AddressBar?
 
-/** The example that [search] (`?a=b&c=d`, as `location.search`) names, or null if it has no `example`. */
+/** The example that [search] (`?a=b&c=d`, as `location.search`) names, or null if it has no (or an empty) `example`. */
 fun parseExampleUrl(search: String): ExampleUrl? {
     val params = queryParams(search).map { (key, value) -> decode(key) to decode(value) }
-    val name = params.firstOrNull { it.first == EXAMPLE_PARAM }?.second ?: return null
+    val name = params.firstOrNull { it.first == EXAMPLE_PARAM }?.second?.takeIf { it.isNotEmpty() } ?: return null
     return ExampleUrl(name, params.filter { it.first in LINK_PARAMS }.distinctBy { it.first }.toMap())
 }
 

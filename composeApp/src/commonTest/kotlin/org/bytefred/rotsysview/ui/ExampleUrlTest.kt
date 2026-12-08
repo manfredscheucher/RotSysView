@@ -17,6 +17,7 @@ class ExampleUrlTest {
         assertEquals(numbered("n6-all", "abc"), parseExampleUrl("?example=n6-all&number=abc&number=3"))
         assertEquals(ExampleUrl("a b/ä"), parseExampleUrl("?example=a+b%2F%C3%A4"))
         assertNull(parseExampleUrl(""))
+        assertNull(parseExampleUrl("?example="))
         assertNull(parseExampleUrl("?"))
         assertNull(parseExampleUrl("?number=3&x"))
     }

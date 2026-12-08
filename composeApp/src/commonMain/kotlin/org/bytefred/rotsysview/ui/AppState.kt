@@ -606,11 +606,15 @@ class AppState(
         }
     }
 
+    /** "Example not found: <name>" for a link, shown at the top of the Examples dialog (the status line is behind it). */
+    var examplesNotice by mutableStateOf<String?>(null)
+
     /**
      * Opens the example a link names ([parseExampleUrl] of the address' [search]) instead of the start
      * example, as the start (no undo step). A `number` that is no number or out of range shows member 1,
      * a family's `n` likewise its default n, each with a note. Returns false if the name is no example
-     * (a note says so, the caller opens the Examples dialog), true otherwise, also if [search] names none.
+     * ([examplesNotice] says so, the caller opens the Examples dialog), true otherwise, also if [search]
+     * names none.
      */
     fun openExampleUrl(search: String): Boolean {
         val url = parseExampleUrl(search) ?: return true
@@ -620,16 +624,16 @@ class AppState(
             set != null -> {
                 val number = url.number?.toIntOrNull()?.takeIf { it in 1..set.size }
                 loadSet(set.name, RsSet(set.size, set::rotationSystem), (number ?: 1) - 1, ExampleUrl(set.name))
-                if (url.number != null && number == null) showNote("No member ${url.number} in ${set.name}, showing member 1")
+                if (url.number != null && number == null) showNote("${set.name} has no number ${url.number}, showing number 1")
             }
             family != null -> {
                 val given = url.params[FAMILY_N_PARAM]
                 val n = given?.toIntOrNull()?.takeIf { it in family.minN..family.maxN }
                 loadFamily(family, n ?: DEFAULT_FAMILY_N)
-                if (given != null && n == null) showNote("No n = $given for ${family.id}, showing n = $DEFAULT_FAMILY_N")
+                if (given != null && n == null) showNote("${family.id}: no n = $given, showing n = $DEFAULT_FAMILY_N")
             }
             else -> {
-                showNote("Example not found: ${url.name}")
+                examplesNotice = "Example not found: ${url.name}"
                 return false
             }
         }

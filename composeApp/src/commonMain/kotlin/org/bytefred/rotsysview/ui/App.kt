@@ -57,7 +57,7 @@ private const val WIDE_CANVAS_WEIGHT = 2f
  * it was turned off).
  * [closeRequests] counts the desktop window's close requests (and Cmd+Q): each one asks "Save
  * changes?" if there are unsaved changes, then calls [onClose].
- * [addressBar] (the web's): `?example=<name>&i=<i>` opens that example at start (an unknown name the
+ * [addressBar] (the web's): `?example=<name>&number=<k>` opens that example at start (an unknown name the
  * Examples dialog), and the address follows the example shown ([AppState.exampleUrl]).
  */
 @Composable
