@@ -1,14 +1,12 @@
 {
   "name": "n16-no-C5-T6",
   "n": 16,
-  "group": "Avoiding C_k and T_k",
-  "label": "n = 16, no C_5, no T_6",
-  "description": "",
+  "group": "Avoiding C_{k} and T_{k}",
+  "label": "n = 16, no C_{5}, no T_{6}",
+  "description": "A simple drawing with neither C_{5} nor T_{6}: N_{s}(C_{5}, T_{6}) > 16.",
   "properties": [],
-  "note": "N_s(C_5, T_6) > 16 (Section 5.5).",
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/unavoidable/n16_no_C5_T6.json0",
   "rotation_systems": [

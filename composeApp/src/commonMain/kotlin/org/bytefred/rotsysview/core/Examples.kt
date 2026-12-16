@@ -1,11 +1,19 @@
 package org.bytefred.rotsysview.core
 
-/** A source of a set: a paper ("Paper: ..."), OEIS or a data page ("Data: ..."), shown behind the "i". */
-data class ExampleLink(val title: String, val url: String)
+/**
+ * A paper behind a set or family: its [title], [authors] ("Bergold, Scheucher", "Bergold et al." for
+ * more than three) and [year], linked to [url] (the arXiv abs page, else the DOI). In the files a link
+ * is `{"title", "authors", "year", "url"}`, as in ArrView and PoCoView; sub- and superscripts are
+ * written `K_{n}` (`nameText`).
+ */
+data class ExampleLink(val title: String, val url: String, val authors: String? = null, val year: Int? = null) {
+    /** The line under "Literature:": "Bergold, Scheucher 2025, Investigating simple drawings of K_{n} using SAT". */
+    val citation: String get() = if (authors == null || year == null) title else "$authors $year, $title"
+}
 
 /**
- * A property an example can have, shown as a small tag and offered as a filter in the Examples
- * dialog (only positive properties: an obstruction is in its group, not tagged "not convex").
+ * A property an example can have, offered as a filter in the Examples dialog (only positive
+ * properties: an obstruction is in its group); no tags in the tree (spec 2026-12-16).
  */
 enum class ExampleProperty(val label: String, val holds: (RotationSystem) -> Boolean) {
     CONVEX("convex", { it.isConvex }),
@@ -52,16 +60,18 @@ enum class ExampleFamily(
     private val build: (Int) -> RotationSystem,
 ) {
     PERFECT_CONVEX(
-        "Perfect convex C_n", "Vertex k sees the other vertices in increasing order.", 4, 20,
+        "Perfect convex C_{n}", "Vertex k sees the other vertices in increasing order.", 4, 20,
         setOf(ExampleProperty.CONVEX, ExampleProperty.H_CONVEX, ExampleProperty.CROSSING_MAXIMAL), RotationSystem::perfectConvex,
     ),
     PERFECT_TWISTED(
-        "Perfect twisted T_n", "Vertex k sees 0..k-1 increasing, then n-1..k+1 decreasing.", 4, 18,
+        "Perfect twisted T_{n}", "Vertex k sees 0..k-1 increasing, then n-1..k+1 decreasing.", 4, 18,
         setOf(ExampleProperty.GENERALIZED_TWISTED, ExampleProperty.CROSSING_MAXIMAL), RotationSystem::perfectTwisted,
     ),
     ;
 
-    val link: ExampleLink get() = ExampleLink("Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "https://arxiv.org/abs/2504.02650")
+    /** Its literature (the info's "Literature:" lines). */
+    val references: List<ExampleLink>
+        get() = listOf(ExampleLink("Investigating simple drawings of K_{n} using SAT", "https://arxiv.org/abs/2504.02650", "Bergold, Scheucher", 2025))
     val id: String get() = name.lowercase().replace('_', '-')
 
     /** The name of the member for [n] (the loaded name). */
@@ -95,22 +105,24 @@ class ExampleSet internal constructor(
     val name: String,
     val group: ExampleGroup,
     val n: Int,
-    /** Short, understandable without the description (the tree shows it, with the [properties]). */
+    /**
+     * Short, understandable without the description (the tree shows it): the paper's name with sub-
+     * and superscripts as `Pi_{5,1}^{oc}` (rendered by `nameText`), else `n = k` or
+     * `n = k, <what tells it from its siblings>` (spec 2026-12-16).
+     */
     val label: String,
-    /** One short sentence, shown when the set is selected (may be empty). */
+    /** One or two short sentences, behind the "i". */
     val description: String,
-    /** Expert detail behind the "i" (a bound, a section of the paper), or null. */
-    val note: String?,
-    /** The description is not yet approved by Manfred (UI convention 7, doc/CHECK_NEEDED.md). */
+    /** The label or description is not yet approved by Manfred (UI convention 7, doc/CHECK_NEEDED.md). */
     val checkNeeded: Boolean,
-    /** Its papers and data pages, shown behind the "i" (may be empty). */
+    /** Its literature, behind the "i" under "Literature:" (may be empty: not in a paper). */
     val links: List<ExampleLink>,
     /**
      * The properties of its single rotation system, stored in the file (`"properties"`, checked by
      * ExamplesTest), so showing and filtering computes nothing; null for a list (they differ).
      */
     val properties: Set<ExampleProperty>?,
-    /** Where the data comes from, null if typed in. */
+    /** Where the data comes from (provenance, not shown), null if typed in. */
     val source: String?,
     private val members: List<Any?>,
 ) {
@@ -137,6 +149,13 @@ class ExampleSet internal constructor(
     fun memberName(index: Int): String = if (size == 1) name else "$name #${index + 1}"
 
     fun position(index: Int): String = "#${index + 1} of $size"
+
+    /**
+     * What the status line calls it (as ArrView): the paper's name, else the title of its group and
+     * what the label says besides n ("Empty triangles, unlucky", "All drawings of small K_{n}").
+     */
+    val displayName: String
+        get() = if (!label.startsWith("n = ")) label else group.title + label.removePrefix("n = $n")
 
     /** Whether member [i] has all of [properties] (decodes and tests it: only on Load). */
     fun memberHas(i: Int, properties: Set<ExampleProperty>): Boolean =
@@ -208,7 +227,7 @@ object Examples {
         require((properties != null) == (members.size == 1)) { "$path: \"properties\" is required exactly in a file of one rotation system" }
         return ExampleSet(
             path, o.string("name", path), group, n, o.string("label", path), o.string("description", path),
-            o.optString("note", path), o.flag("checkNeeded", path), links(o, path), properties, o.optString("source", path), members,
+            o.flag("checkNeeded", path), links(o, path), properties, o.optString("source", path), members,
         )
     }
 
@@ -231,7 +250,8 @@ object Examples {
     /** The optional "links" of [o]. */
     private fun links(o: Map<*, *>, file: String): List<ExampleLink> = (o["links"]?.let { o.list("links", file) } ?: emptyList<Any?>()).map {
         val l = jsonObject(it, file)
-        ExampleLink(l.string("title", file), l.string("url", file))
+        val year = if (l["year"] == null) null else (l["year"] as? Long)?.toInt() ?: error("$file: \"year\" must be a number")
+        ExampleLink(l.string("title", file), l.string("url", file), l.optString("authors", file), year)
     }
 
     /** The group with the given [id]. */
@@ -242,6 +262,15 @@ object Examples {
 
     /** The sets of [group], in the order of the index. */
     fun inGroup(group: ExampleGroup): List<ExampleSet> = listings.filter { it.group == group }
+
+    /**
+     * What the status line calls the rotation system [name]: a bundled set's [ExampleSet.displayName],
+     * a generated family member's family title (the status line adds n), else [name] (a file).
+     */
+    fun displayName(name: String): String =
+        sets.firstOrNull { it.name == name }?.displayName
+            ?: ExampleFamily.entries.firstOrNull { f -> (f.minN..f.maxN).any { f.nameOf(it) == name } }?.title
+            ?: name
 
     /** The example shown at start: the first drawing of K_6. */
     val start: ExampleRef get() = ExampleRef(byName("n6-all")!!, 0)

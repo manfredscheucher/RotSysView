@@ -3,12 +3,10 @@
   "n": 16,
   "group": "h-convex, no 4-crossing family",
   "label": "n = 16",
-  "description": "",
-  "note": "Section 5.4 of the paper.",
+  "description": "An h-convex drawing without 4 independent edges that cross pairwise.",
   "properties": ["convex", "h-convex"],
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/crossing_families/n16_hconvex_no4fam.json0",
   "rotation_systems": [

@@ -2,11 +2,11 @@
   "name": "n5-not-convex-2",
   "n": 5,
   "group": "Obstructions to convexity",
-  "label": "Pi5,1oc (T_5)",
-  "description": "Drawable, not convex; the perfect twisted T_5, 5 crossings.",
+  "label": "Pi_{5,1}^{oc}",
+  "description": "Drawable, not convex; the perfect twisted T_{5}, 5 crossings.",
   "properties": ["generalized twisted", "crossing-maximal"],
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"}
+    {"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat rotsys.py",
   "rotation_systems": [

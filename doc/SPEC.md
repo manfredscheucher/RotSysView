@@ -3,6 +3,72 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-16: Example names, Literature, no member chooser, family n in the toolbar (as ArrView)
+
+### Request (Manfred, via the coordinator, translated)
+
+Carry ArrView's examples rework (ArrView commit c4a7df2, its SPEC 2026-12-16) over, so the three apps
+stay uniform: labels are the names from the papers where a paper names the object, otherwise
+"n = k" / "n = k, <what tells it apart>", never sentences and no property tags that repeat the
+group's criterion; behind the (i) no "Found in:" and no "Data:" lines, only the description and a
+block "Literature:" with one linked line per source, "Authors year, Title" (arXiv abs page or DOI);
+no member chooser in the Examples dialog, lists load at member 1 and the toolbar switches members
+(links with a number keep working); a group "Misc" for what fits no property group; a loaded family
+gets the compact "n: − k +" stepper in the toolbar (value loads after 400 ms, undoable, status line and
+link updated; several parameters: a "Parameters" button with a popover); groups by property (the
+SAT framework supergroup regrouped if it still is by source); no branding in visible text. Where an
+app has no families or no lists, skip that part and say so.
+
+### Done
+
+- Labels (`ExamplesTest.labelsAreAPapersNameOrNAndWhatTellsItApart`): the paper's names from
+  Bergold, Scheucher, "Investigating simple drawings of K_n using SAT" (https://arxiv.org/abs/2504.02650,
+  read in its HTML view): Pi_{5,1}^{oc} (= T_5), Pi_{5,2}^{oc}, Pi_{6}^{oh}; else "n = k" / "n = k, <what
+  tells it apart>": "n = 12, no T_{8}", "n = 20, no C_{6}" (was "n = 20"), "n = 11, 75 empty
+  triangles" (was "n = 11"). Sub- and superscripts are written `Pi_{5,1}^{oc}` and set by `nameText`
+  (ui/NameText.kt, copied from ArrView) in labels, group titles ("All drawings of small K_{n}",
+  "Avoiding C_{k} and T_{k}"), group infos, descriptions, paper titles, family names ("Perfect convex
+  C_{n}") and the status line. Lists show their size as "n = 6 (102)", as ArrView and PoCoView.
+- No property tags in the tree (`NameAndTags` removed); the "Show only:" filter stays.
+- Info: the selected leaf has an "i" (ArrView's); behind it the description and "Literature:" with one
+  linked line per paper (`ExampleLink.citation`, the new fields `authors` and `year`). The notes were
+  folded into the descriptions (without section numbers), every set has a description now; "Found
+  in:", the data source line, OEIS and the rotsys-sat GitHub links are gone from the dialog (the
+  websites stay in Help > Further reading). The families' info: the description and the same
+  Literature line. Sets not in a paper have no Literature block.
+- No member chooser: Load opens a list at member 1, `<` `>` step; links with `number` unchanged.
+- Status line: `Examples.displayName` (the paper's name, else "<group>, <rest of the label>", a family's
+  title; files and filtered lists keep their name).
+- Toolbar: `FamilyStepper` (Panels.kt) after the `<` `>` of a set, RotSysView's `CompactNumberField`
+  (ktoy's look; an empty error text now means the red border only); a value standing 400 ms loads
+  (`AppState.loadedFamily`, `changeFamilyN`: "Save changes?" first, then the undoable load as the
+  dialog's), the status line and link follow.
+- Groups: already by property since 2026-12-05 (no supergroups, no "SAT framework" or "Database" node);
+  nothing to regroup. Misc: not added, every bundled set fits its group. Several parameters: both
+  families have only n, so no "Parameters" button (not built, as ArrView).
+- Help (General), USER_GUIDE and DEVELOPMENT (schema) updated, doc/img/examples.png re-rendered.
+- Tests: ExamplesTest (labels, display names, literature fields, descriptions), AppUiTest (info
+  content, no chooser, no tags, the toolbar family stepper with undo), ExampleLinksUiTest (texts).
+
+### Decisions (Claude's, check needed, doc/CHECK_NEEDED.md)
+
+- The label and description wording; "n = 6 (102)" instead of "n = 6, 102 rotation systems".
+- The years (arXiv year for Bergold et al. 2023), Balogh, Lidický, Salazar's paper instead of their data
+  page, OEIS dropped from the sets.
+- Years: the year of the version Manfred's bibliography or the file's reference names (journal year
+  where published: Aichholzer et al. 2015, Balogh et al. 2019; else the arXiv year: Bergold et al.
+  2023, Bergold, Scheucher 2025), linked to the arXiv abs page. The three apps do not yet follow one
+  written rule; open for Manfred.
+- Left as they were (outside the Examples dialog): the flat "Pi4o / Pi5,1o / Pi5,2o / Pi6oh" in Help,
+  the Drawable (i) and the not-drawable message, and "Found in:" in the Properties > Classes (i).
+- n11-noT5-HC-plus-star stays in Plane Hamiltonian cycles (its group only by its file name, check
+  needed); it would be the one candidate for Misc.
+- The "check needed" tag on the row only (it was also in the details); the "i" only on the selected
+  leaf; sub- and superscripts as styled text (no special glyphs). The paper writes the Greek
+  capital Pi; the labels keep the word "Pi" (Pi_{5,1}^{oc}), because the spec of 2026-11-30 says no
+  Greek letters in the UI. ArrView's N_{6}^{Δ} has a Greek letter, so the two apps differ here until
+  Manfred decides which rule wins.
+
 ## 2026-12-16: Sphere view (3D)
 
 ### Request (Manfred, via the coordinator)

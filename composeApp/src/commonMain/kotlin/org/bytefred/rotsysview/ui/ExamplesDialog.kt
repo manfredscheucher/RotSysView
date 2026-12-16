@@ -25,7 +25,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,18 +35,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.bytefred.rotsysview.core.ExampleFamily
 import org.bytefred.rotsysview.core.ExampleGroup
+import org.bytefred.rotsysview.core.ExampleLink
 import org.bytefred.rotsysview.core.ExampleSet
 import org.bytefred.rotsysview.core.ExampleProperty
 import org.bytefred.rotsysview.core.Examples
 
 /**
  * What the Examples dialog remembers between openings ([AppState.examples]): the expanded groups
- * (everything starts collapsed), the property filter, the selected set, the chosen member per set
- * and the scroll position. Reopening shows the tree exactly as it was left.
+ * (everything starts collapsed), the property filter, the selected set, the open infos and the scroll
+ * position. Reopening shows the tree exactly as it was left.
  */
 class ExamplesState {
     val expanded = mutableStateListOf<String>()
@@ -63,11 +64,13 @@ class ExamplesState {
 
     fun nOf(f: ExampleFamily): Int = familyN[f] ?: DEFAULT_FAMILY_N
 
-    /** The chosen member (0-based) per set name; 0 if none was chosen. */
-    val index = mutableStateMapOf<String, Int>()
+    /** The leaves whose info is open (keys "F/<family id>", "E/<set name>"). */
+    val info = mutableStateListOf<String>()
     val scroll = ScrollState(0)
 
-    fun indexOf(set: ExampleSet): Int = index[set.name] ?: 0
+    fun toggleInfo(key: String) {
+        if (key in info) info.remove(key) else info.add(key)
+    }
 
     /** Shown under the [filter]: a list always (its members differ), else if it has the properties. */
     fun shows(set: ExampleSet): Boolean = set.properties?.containsAll(filter) ?: true
@@ -101,18 +104,20 @@ internal const val FAMILIES_KEY = "Families"
 /**
  * The bundled examples ([Examples]) by property: a filter row (show only examples with the chosen
  * properties), the generated families first, then the groups, each named by the property its examples
- * show or obstruct (never by a paper). Every entry shows its properties as small tags. The selected
- * entry shows its parameters, its description and sources behind an [InfoRow]. Choosing an entry, its
- * n / member or a filter computes nothing (the properties of the files are stored); only Load
- * generates or decodes and replaces the rotation system (after "Save changes?", [AppState.leave]). A
- * list loaded under a filter keeps its matching members (decided on Load). The feedback box is last.
+ * show or obstruct (never by a paper). A leaf is its label (the papers' names with sub- and
+ * superscripts, [nameText]; no property tags, spec 2026-12-16). The selected entry has an "i" (its
+ * description and its literature, inline), a family also its n. Choosing an entry, its n or a filter
+ * computes nothing (the properties of the files are stored); only Load generates or decodes and
+ * replaces the rotation system (after "Save changes?", [AppState.leave]): a list at its first member
+ * (no member chooser, the toolbar's < > step through it), under a filter its matching members
+ * (decided on Load). The feedback box is last.
  */
 @Composable
 fun ExamplesDialog(state: AppState, close: () -> Unit) {
     val ex = state.examples
     val open = ex.expanded
-    // a typed member number out of range: Load waits until it is fixed
-    var indexError by remember { mutableStateOf(false) }
+    // a typed n out of range: Load waits until it is fixed
+    var nError by remember { mutableStateOf(false) }
     // the notice is about the link that opened the dialog only
     DisposableEffect(Unit) { onDispose { state.examplesNotice = null } }
     fun load() {
@@ -124,8 +129,8 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
         val set = ex.selected ?: return
         val filter = ex.filter.toSet()
         if (set.size == 1 || filter.isEmpty()) {
-            // the whole set, shown at member i (< > steps through it)
-            state.leave { state.loadSet(set.name, RsSet(set.size, set::rotationSystem), ex.indexOf(set), ExampleUrl(set.name)); close() }
+            // the whole set at its first member (< > steps through it)
+            state.leave { state.loadSet(set.name, RsSet(set.size, set::rotationSystem), 0, ExampleUrl(set.name)); close() }
             return
         }
         state.leave { state.loadMatching(set, filter, filterText(filter)); close() }
@@ -135,48 +140,45 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
         onDismiss = close,
         buttons = {
             TextButton(onClick = close) { Text("Cancel") }
-            TextButton(onClick = ::load, enabled = (ex.selected != null || ex.family != null) && !indexError) { Text("Load") }
+            TextButton(onClick = ::load, enabled = (ex.selected != null || ex.family != null) && !nError) { Text("Load") }
         },
     ) {
         // "Example not found" of a link: here, the status line is behind the dialog
         state.examplesNotice?.let { ExamplesNotice(it) }
-        // a typed member number is hidden (and moot) under a filter
-        FilterRow(ex) { indexError = false }
+        FilterRow(ex) { nError = false }
         ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
             val families = ExampleFamily.entries.filter(ex::shows)
             if (families.isNotEmpty()) {
-                TreeHeader(FAMILIES_KEY, 0, FAMILIES_KEY in open) { ex.toggle(FAMILIES_KEY) }
+                TreeHeader(AnnotatedString(FAMILIES_KEY), 0, FAMILIES_KEY in open) { ex.toggle(FAMILIES_KEY) }
                 HorizontalDivider()
             }
             if (FAMILIES_KEY in open) for (f in families) {
-                TreeLeaf(f.title, f.properties, 1, ex.family == f) {
-                    if (ex.family != f) indexError = false
+                val selected = ex.family == f
+                val infoKey = "F/${f.id}"
+                TreeLeaf(nameText(f.title), 1, selected, info = if (selected) "family" to infoKey else null, ex = ex) {
+                    if (ex.family != f) nError = false
                     ex.family = f
                     ex.selected = null
                 }
-                if (ex.family == f) FamilyDetails(state, f, ex.nOf(f)) { n ->
+                if (selected) FamilyDetails(state, f, ex.nOf(f), infoKey in ex.info) { n ->
                     if (n != null) ex.familyN[f] = n
-                    indexError = n == null
+                    nError = n == null
                 }
             }
             for (group in Examples.groups) {
                 val sets = Examples.inGroup(group).filter(ex::shows)
                 if (sets.isEmpty()) continue
-                TreeHeader(group.title, 0, treeKey(group) in open, group.info, group.id, group.checkNeeded) { ex.toggle(treeKey(group)) }
+                TreeHeader(nameText(group.title), 0, treeKey(group) in open, group.info, group.id, group.checkNeeded) { ex.toggle(treeKey(group)) }
                 HorizontalDivider()
                 if (treeKey(group) in open) for (set in sets) {
-                    TreeLeaf(leafLabel(set, ex.filter.isNotEmpty()), set.properties.orEmpty(), 1, ex.selected == set, set.checkNeeded) {
-                        // the same leaf again keeps its (maybe invalid) number field
-                        if (ex.selected != set) indexError = false
+                    val selected = ex.selected == set
+                    val infoKey = "E/${set.name}"
+                    TreeLeaf(leafText(set, ex.filter.isNotEmpty()), 1, selected, set.checkNeeded, if (selected) "example" to infoKey else null, ex) {
+                        nError = false
                         ex.selected = set
                         ex.family = null
                     }
-                    if (ex.selected == set) key(set.name) {
-                        ExampleDetails(state, set, ex.indexOf(set), ex.filter.toSet()) { i ->
-                            if (i != null) ex.index[set.name] = i
-                            indexError = i == null
-                        }
-                    }
+                    if (selected) ExampleDetails(set, infoKey in ex.info, ex.filter.toSet())
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -207,29 +209,43 @@ private fun FilterRow(ex: ExamplesState, onChange: () -> Unit) {
     }
 }
 
-/** The text of a leaf: the label and, for a list, how many rotation systems it has ([filtered]: decided on Load). */
-internal fun leafLabel(set: ExampleSet, filtered: Boolean = false): String = when {
-    set.size == 1 -> set.label
-    filtered -> "${set.label}, the matching ones"
-    else -> "${set.label}, ${set.size} rotation systems"
+/**
+ * The text of a leaf: the label (the papers' names set with [nameText]) and, for a list, how many
+ * rotation systems it has ([filtered]: decided on Load).
+ */
+internal fun leafText(set: ExampleSet, filtered: Boolean = false): AnnotatedString = nameText(
+    when {
+        set.size == 1 -> set.label
+        filtered -> "${set.label}, the matching ones"
+        else -> "${set.label} (${set.size})"
+    },
+)
+
+/** What a set or family is ([description]) and, under "Literature:", its papers one per line, linked (spec 2026-12-16, as ArrView). */
+@Composable
+private fun InfoContent(description: String, literature: List<ExampleLink>) {
+    Text(nameText(description), style = MaterialTheme.typography.bodySmall)
+    if (literature.isEmpty()) return
+    Text("Literature:", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+    for (l in literature.distinctBy { it.url }) LinkText(l.citation, l.url, MaterialTheme.typography.bodySmall)
 }
 
-/** The details of the selected family: its n (typed or with − and +) and an [InfoRow] (description, paper). [onN] gets null while n is invalid. */
+/**
+ * The details of the selected family: its n (typed or with − and +) and, while its "i" is open
+ * ([infoOpen]), what it is and its literature. [onN] gets null while n is invalid.
+ */
 @Composable
-private fun FamilyDetails(state: AppState, f: ExampleFamily, n: Int, onN: (Int?) -> Unit) {
+private fun FamilyDetails(state: AppState, f: ExampleFamily, n: Int, infoOpen: Boolean, onN: (Int?) -> Unit) {
     Column(
-        Modifier.padding(start = INDENT + 48.dp, bottom = 8.dp).testTag("family-info"),
+        Modifier.padding(start = INDENT + 48.dp, end = 8.dp, bottom = 8.dp).testTag("family-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        if (infoOpen) InfoBox("family") { InfoContent(f.description, f.references) }
         CompactNumberField(
             state, n.toString(), { it.toIntOrNull()?.takeIf { k -> k in f.minN..f.maxN } },
             "${f.minN} to ${f.maxN}", f.maxN.toString().length, "family-n",
             Steppers({ onN(n - 1) }, n > f.minN, { onN(n + 1) }, n < f.maxN), label = "n",
         ) { k -> onN(k) }
-        InfoRow("family", { Text(f.description, style = MaterialTheme.typography.bodySmall) }) {
-            LinkText("Found in: " + f.link.title.removePrefix("Paper: "), f.link.url, MaterialTheme.typography.bodySmall)
-            Text("Generated (rotsys-sat rotsys.py)", style = MaterialTheme.typography.bodySmall)
-        }
     }
 }
 
@@ -246,7 +262,7 @@ private val INDENT = 16.dp
  */
 @Composable
 private fun TreeHeader(
-    label: String,
+    label: AnnotatedString,
     depth: Int,
     open: Boolean,
     info: String? = null,
@@ -271,7 +287,7 @@ private fun TreeHeader(
         if (info != null) InfoIcon("group-$tag", infoOpen) { infoOpen = !infoOpen }
     }
     if (info != null && infoOpen) InfoBox("group-$tag", Modifier.padding(start = INDENT * depth + 20.dp, end = 8.dp, bottom = 4.dp)) {
-        Text(info, style = MaterialTheme.typography.bodySmall)
+        Text(nameText(info), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -298,14 +314,18 @@ private fun TreeArrow(open: Boolean) {
     }
 }
 
-/** An example leaf: a radio button, its name and its [properties] as small tags; a click selects it. */
+/**
+ * An example leaf: a radio button and its name (with [checkNeeded] the [CheckNeeded] tag); a click
+ * selects it. [info] (the selected leaf: test tag and [ExamplesState.info] key) adds the "i" right after it.
+ */
 @Composable
 private fun TreeLeaf(
-    name: String,
-    properties: Set<ExampleProperty>,
+    name: AnnotatedString,
     depth: Int,
     selected: Boolean,
     checkNeeded: Boolean = false,
+    info: Pair<String, String>? = null,
+    ex: ExamplesState? = null,
     onSelect: () -> Unit,
 ) {
     Row(
@@ -316,56 +336,26 @@ private fun TreeLeaf(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        // name and tags share a narrow row (phones): neither squeezes the other
-        NameAndTags(Modifier.weight(1f, fill = false), {
-            TightText(name, Modifier.padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
-        }) {
-            if (properties.isNotEmpty()) Text(
-                ExampleProperty.entries.filter { it in properties }.joinToString(" · ") { it.label },
-                Modifier.padding(start = 12.dp).testTag("tags-$name"),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        TightText(name, Modifier.weight(1f, fill = false).padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
         if (checkNeeded) CheckNeeded()
+        if (info != null && ex != null) InfoIcon(info.first, info.second in ex.info) { ex.toggleInfo(info.second) }
     }
 }
 
 /**
- * The info of the selected set: its description if any (with [CheckNeeded] if not yet approved) and an
- * [InfoRow] (its note, papers, data pages and where its data is from), for a list the member number, typed or with − and + (under a [filter] instead the note
- * that Load keeps the matching members). [onIndex] gets the 0-based member, or null while the typed
- * number is invalid.
+ * The details of the selected set: while its "i" is open ([infoOpen]) what it is and its literature
+ * (no "Found in:", no data source, spec 2026-12-16); no member chooser (the toolbar's < > step
+ * through a list); under a [filter] the note that Load keeps the matching members.
  */
 @Composable
-private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, filter: Set<ExampleProperty>, onIndex: (Int?) -> Unit) {
+private fun ExampleDetails(set: ExampleSet, infoOpen: Boolean, filter: Set<ExampleProperty>) {
     Column(
-        Modifier.padding(start = INDENT + 48.dp, bottom = 8.dp).testTag("example-info"),
+        Modifier.padding(start = INDENT + 48.dp, end = 8.dp, bottom = 8.dp).testTag("example-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        // what it shows first, where it is from behind the i
-        InfoRow("example", {
-            // no fallback text: the label already says what it is
-            if (set.description.isNotEmpty()) Text(set.description, style = MaterialTheme.typography.bodySmall)
-            if (set.checkNeeded) CheckNeeded()
-        }) {
-            set.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            // a paper: where it was found; OEIS and data pages under their own titles
-            for (l in set.links.distinctBy { it.url }) {
-                LinkText(if (l.title.startsWith("Paper: ")) "Found in: " + l.title.removePrefix("Paper: ") else l.title, l.url, MaterialTheme.typography.bodySmall)
-            }
-            Text(set.source?.let { "Data: $it" } ?: "Computed", style = MaterialTheme.typography.bodySmall)
-        }
+        if (infoOpen) InfoBox("example") { InfoContent(set.description, set.links) }
         // under a filter, Load keeps the matching members (which they are is decided then)
         if (set.size > 1 && filter.isNotEmpty()) Text("Load keeps the ${filterText(filter)} ones.", style = MaterialTheme.typography.bodySmall)
-        else if (set.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CompactNumberField(
-                state, (index + 1).toString(), { it.toIntOrNull()?.takeIf { i -> i in 1..set.size } },
-                "1 to ${set.size}", set.size.toString().length, "example-index",
-                Steppers({ onIndex(index - 1) }, index > 0, { onIndex(index + 1) }, index < set.size - 1),
-            ) { i -> onIndex(i?.minus(1)) }
-            Text("of ${set.size}", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
-        }
     }
 }
 

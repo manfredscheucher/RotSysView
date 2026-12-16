@@ -2,8 +2,8 @@
   "groups": [
     {
       "id": "all",
-      "title": "All drawings of small K_n",
-      "info": "Every simple drawing of K_n for n up to 7, up to relabeling and mirroring (OEIS A276110).",
+      "title": "All drawings of small K_{n}",
+      "info": "Every simple drawing of K_{n} for n up to 7, up to relabeling and mirroring.",
       "files": [
         "all/n4-all.json",
         "all/n5-all.json",
@@ -14,7 +14,7 @@
     {
       "id": "convex-obstructions",
       "title": "Obstructions to convexity",
-      "info": "A drawing is convex if every triangle has a convex side: a side that contains every edge between its vertices. It is convex if and only if it contains neither Pi5,1oc nor Pi5,2oc.",
+      "info": "A drawing is convex if every triangle has a convex side: a side that contains every edge between its vertices. It is convex if and only if it contains neither Pi_{5,1}^{oc} nor Pi_{5,2}^{oc}.",
       "files": [
         "convexity/n5-not-convex-2.json",
         "convexity/n5-not-convex-1.json"
@@ -23,7 +23,7 @@
     {
       "id": "hconvex-obstruction",
       "title": "Obstructions to h-convexity",
-      "info": "A convex drawing is h-convex (hereditarily convex) if the convex sides can be chosen nested. It is h-convex if and only if it does not contain Pi6oh.",
+      "info": "A convex drawing is h-convex (hereditarily convex) if the convex sides can be chosen nested. It is h-convex if and only if it does not contain Pi_{6}^{oh}.",
       "files": [
         "convexity/n6-not-hconvex.json"
       ]
@@ -58,9 +58,9 @@
     },
     {
       "id": "avoiding",
-      "title": "Avoiding C_k and T_k",
+      "title": "Avoiding C_{k} and T_{k}",
       "checkNeeded": true,
-      "info": "Lower bounds for the generalized Erdős–Szekeres theorem: drawings without the perfect convex C_k or the perfect twisted T_k.",
+      "info": "Lower bounds for the generalized Erdős–Szekeres theorem: drawings without the perfect convex C_{k} or the perfect twisted T_{k}.",
       "files": [
         "avoiding/n12-gtwisted-no-T8.json",
         "avoiding/n16-no-C5-T6.json",

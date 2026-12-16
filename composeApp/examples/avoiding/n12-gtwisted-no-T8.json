@@ -1,14 +1,12 @@
 {
   "name": "n12-gtwisted-no-T8",
   "n": 12,
-  "group": "Avoiding C_k and T_k",
-  "label": "n = 12, no T_8",
-  "description": "",
+  "group": "Avoiding C_{k} and T_{k}",
+  "label": "n = 12, no T_{8}",
+  "description": "A generalized twisted drawing without T_{8}: N_{gt}(T_{8}) > 12.",
   "properties": ["generalized twisted", "crossing-maximal"],
-  "note": "N_gt(T_8) > 12 (Section 5.5).",
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/unavoidable/n12_GT_noT8.json0",
   "rotation_systems": [

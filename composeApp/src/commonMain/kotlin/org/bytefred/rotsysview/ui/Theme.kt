@@ -114,7 +114,8 @@ internal val LINK_COLOR = Color(0xFF1A4FB0)
 fun LinkText(label: String, url: String, style: TextStyle = LocalTextStyle.current) {
     val uri = LocalUriHandler.current
     Text(
-        label,
+        // sub- and superscripts written K_{n}, e.g. in a paper title
+        nameText(label),
         style = style.copy(textDecoration = TextDecoration.Underline),
         color = LINK_COLOR,
         modifier = Modifier.clickable { openUriSafely(uri, url) }.padding(vertical = 2.dp),

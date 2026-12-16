@@ -1,14 +1,12 @@
 {
   "name": "n21-hconvex-no-C6",
   "n": 21,
-  "group": "Avoiding C_k and T_k",
-  "label": "n = 21, no C_6",
-  "description": "",
+  "group": "Avoiding C_{k} and T_{k}",
+  "label": "n = 21, no C_{6}",
+  "description": "An h-convex drawing without C_{6}: N_{hcv}(C_{6}) > 21.",
   "properties": ["convex", "h-convex"],
-  "note": "N_hcv(C_6) > 21 (Section 5.5).",
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/unavoidable/n21_hconvex_noC6.json0",
   "rotation_systems": [

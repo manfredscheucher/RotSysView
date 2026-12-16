@@ -3,12 +3,10 @@
   "n": 17,
   "group": "h-convex, every edge crossed",
   "label": "n = 17",
-  "description": "",
-  "note": "Such drawings exist for n = 11..21 (Section 5.3).",
+  "description": "An h-convex drawing with every edge crossed.",
   "properties": ["convex", "h-convex"],
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/all_edges_crossing/n17_hc_aec.json0",
   "rotation_systems": [

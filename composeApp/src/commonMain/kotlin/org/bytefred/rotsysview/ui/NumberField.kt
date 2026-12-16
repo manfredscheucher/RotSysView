@@ -40,7 +40,8 @@ class Steppers(val minus: () -> Unit, val minusEnabled: Boolean, val plus: () ->
  * ([ButtonDefaults.MinHeight]), in the mono style, the text vertically centered, as wide as [maxChars]
  * characters, with round 40 dp "−" / "+" buttons on either side if [steppers] are given (tagged
  * `<tag>-minus`, `<tag>-plus`). [onText]
- * gets the [parse]d text, null while it is invalid; then [error] shows in small text below. A new [value] from outside (a button, Reset)
+ * gets the [parse]d text, null while it is invalid; then [error] (unless empty: the red border only, as in
+ * the toolbar) shows in small text below. A new [value] from outside (a button, Reset)
  * replaces the text unless the text already means it, so typing `1e-5` is not rewritten on the way.
  */
 @Composable
@@ -90,7 +91,7 @@ fun <T : Any> CompactNumberField(
                 onClick = steppers.plus, modifier = STEPPER_SIZE.testTag("$tag-plus"), enabled = steppers.plusEnabled, contentPadding = STEPPER_PADDING,
             ) { Text("+") }
         }
-        if (invalid) Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        if (invalid && error.isNotEmpty()) Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
 }
 

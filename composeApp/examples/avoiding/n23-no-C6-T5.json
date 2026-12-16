@@ -1,14 +1,12 @@
 {
   "name": "n23-no-C6-T5",
   "n": 23,
-  "group": "Avoiding C_k and T_k",
-  "label": "n = 23, no C_6, no T_5",
-  "description": "",
+  "group": "Avoiding C_{k} and T_{k}",
+  "label": "n = 23, no C_{6}, no T_{5}",
+  "description": "A simple drawing with neither C_{6} nor T_{5}: N_{s}(C_{6}, T_{5}) > 23.",
   "properties": [],
-  "note": "N_s(C_6, T_5) > 23 (Section 5.5).",
   "links": [
-    {"title": "Paper: Bergold, Scheucher: Investigating Simple Drawings of K_n using SAT", "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Data: rotsys-sat examples on GitHub", "url": "https://github.com/manfredscheucher/rotsys-sat/tree/main/examples"}
+    {"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"}
   ],
   "source": "rotsys-sat examples/unavoidable/n23_noC6_T5.json0",
   "rotation_systems": [

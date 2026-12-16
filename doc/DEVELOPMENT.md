@@ -58,10 +58,10 @@ A file is the metadata, then the data, RotSysView's saved JSON format (Open read
   "name": "n6-not-hconvex",
   "n": 6,
   "group": "Obstructions to h-convexity",
-  "label": "Pi6oh",
+  "label": "Pi_{6}^{oh}",
   "description": "Convex, not h-convex.",
   "properties": ["convex"],
-  "links": [{"title": "Paper: Bergold, Scheucher: ...", "url": "https://arxiv.org/abs/2504.02650"}],
+  "links": [{"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"}],
   "source": "rotsys-sat rotsys.py",
   "rotation_systems": [
     [[1,2,3,4,5],...]
@@ -70,11 +70,19 @@ A file is the metadata, then the data, RotSysView's saved JSON format (Open read
 ```
 
 `"properties"` (only in a file of one rotation system): its `ExampleProperty` labels (convex,
-h-convex, generalized twisted, crossing-maximal), shown as tags and used by the dialog's filter
-without computing; `ExamplesTest.storedPropertiesAreRight` checks them against the computed ones.
-A list under a filter keeps its matching members on Load (`ExampleSet.membersWith`). `"links"`:
-papers only (`{"title": "Paper: ...", "url"}`), shown as "Found in: ..." behind the "i";
-databases and websites are in Help > Further reading. The files were converted by
+h-convex, generalized twisted, crossing-maximal), used by the dialog's filter without computing (no
+tags in the tree since 2026-12-16); `ExamplesTest.storedPropertiesAreRight` checks them against the
+computed ones. A list under a filter keeps its matching members on Load (`ExampleSet.membersWith`).
+`"label"` (spec 2026-12-16, as ArrView): the paper's name where there is one, with sub- and
+superscripts written `Pi_{5,1}^{oc}`, `C_{6}` (only the braced forms; `nameText` in `ui/NameText.kt`,
+ArrView's, sets them; the plain text is "Pi5,1oc"), else `n = k` or `n = k, <what tells it apart>`
+(`ExamplesTest.labelsAreAPapersNameOrNAndWhatTellsItApart`); group titles, group infos, descriptions
+and paper titles use the same markup. `"description"`: one or two sentences behind the "i". `"links"`:
+the literature, papers only, each `{"title", "authors", "year", "url"}` (the arXiv abs page, else the
+DOI; "First et al." for more than three authors; ArrView's and PoCoView's schema), shown behind the
+"i" under "Literature:" as "Authors year, Title" (`ExampleLink.citation`); `[]` for a set not in a
+paper. No data source or "Found in:" line is shown; `"source"` stays for provenance. Databases and
+websites are in Help > Further reading. The files were converted by
 `scripts/probe/ConvertExamplesProbe.kt`, then edited by `scripts/probe/trim_example_texts.py` and
 `scripts/probe/regroup_examples.py` (one-offs).
 

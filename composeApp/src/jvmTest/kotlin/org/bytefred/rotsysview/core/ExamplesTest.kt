@@ -34,8 +34,8 @@ class ExamplesTest {
         // by property, never by source (Manfred, 2026-12-05); the most basic first
         assertEquals(
             listOf(
-                "All drawings of small K_n", "Obstructions to convexity", "Obstructions to h-convexity", "h-convex, every edge crossed",
-                "h-convex, no 4-crossing family", "Avoiding C_k and T_k", "Empty triangles", "Plane Hamiltonian cycles",
+                "All drawings of small K_{n}", "Obstructions to convexity", "Obstructions to h-convexity", "h-convex, every edge crossed",
+                "h-convex, no 4-crossing family", "Avoiding C_{k} and T_{k}", "Empty triangles", "Plane Hamiltonian cycles",
             ),
             Examples.groups.map { it.title },
         )
@@ -43,24 +43,50 @@ class ExamplesTest {
         assertEquals((4..7).map { "n$it-all" }, Examples.inGroup(Examples.group("all")).map { it.name })
         assertEquals(listOf(2, 5, 102, 11556), Examples.inGroup(Examples.group("all")).map { it.size })
         assertEquals(listOf("n5-not-convex-2", "n5-not-convex-1"), Examples.inGroup(Examples.group("convex-obstructions")).map { it.name })
-        // the sets link papers, OEIS and data pages (behind the "i")
+        // the literature: papers with authors and year at their arXiv abs page (spec 2026-12-16), no websites
         for (set in Examples.sets) for (l in set.links) {
-            assertTrue(listOf("Paper: ", "OEIS ", "Data: ").any { l.title.startsWith(it) }, "${set.name}: ${l.title}")
+            assertTrue(l.authors != null && l.year != null && l.url.startsWith("https://arxiv.org/abs/"), "${set.name}: ${l.title}")
         }
-        // the data in front, where it is from behind the "i" (UI convention 9): no paper sections or
-        // projects in a description, and no description that only repeats the tags
+        for (f in ExampleFamily.entries) assertEquals(
+            listOf("Bergold, Scheucher 2025, Investigating simple drawings of K_{n} using SAT"), f.references.map { it.citation },
+        )
+        // what it is behind the "i": a sentence, no paper sections or projects, nothing that only repeats the tags
         for (set in Examples.sets) {
+            assertTrue(set.description.isNotEmpty(), set.name)
             assertTrue(listOf("Section", "rotsys-sat", "paper").none { it in set.description }, "${set.name}: ${set.description}")
             val tags = set.properties.orEmpty().map { it.label.lowercase() }
             assertTrue(set.description.trimEnd('.').lowercase() !in tags, "${set.name}: ${set.description}")
         }
-        assertTrue(Examples.byName("n7-all")!!.links.any { it.url == "https://oeis.org/A276110" })
         // check needed (doc/CHECK_NEEDED.md): only the still open items
         assertEquals(listOf("avoiding"), Examples.groups.filter { it.checkNeeded }.map { it.id })
         assertEquals(
-            setOf("n11-noT5-HC-plus-star", "n11-hconvex-75-empty-triangles", "n12-hconvex-92-empty-triangles", "n20-hconvex-no-C6"),
+            setOf(
+                "n11-noT5-HC-plus-star", "n11-hconvex-75-empty-triangles", "n12-hconvex-92-empty-triangles", "n20-hconvex-no-C6",
+                "n15-hconvex-all-edges-crossed-sub", "n22-hconvex-all-edges-crossed-sub",
+            ),
             Examples.sets.filter { it.checkNeeded }.map { it.name }.toSet(),
         )
+    }
+
+    /**
+     * Labels: the paper's name (Pi_{5,1}^{oc}) or "n = k" / "n = k, <what tells it apart>", unique in
+     * their group; the status line names them after their group (spec 2026-12-16, as ArrView).
+     */
+    @Test
+    fun labelsAreAPapersNameOrNAndWhatTellsItApart() {
+        for (g in Examples.groups) {
+            val sets = Examples.inGroup(g)
+            for (set in sets) assertTrue(
+                set.label == "n = ${set.n}" || set.label.startsWith("n = ${set.n}, ") || set.label.startsWith("Pi_{"), set.label,
+            )
+            assertEquals(sets.size, sets.map { it.label }.toSet().size, g.id)
+        }
+        assertEquals(listOf("Pi_{5,1}^{oc}", "Pi_{5,2}^{oc}"), Examples.inGroup(Examples.group("convex-obstructions")).map { it.label })
+        assertEquals("Empty triangles, unlucky", Examples.byName("n8-unlucky")!!.displayName)
+        assertEquals("All drawings of small K_{n}", Examples.displayName("n6-all"))
+        assertEquals("Pi_{6}^{oh}", Examples.displayName("n6-not-hconvex"))
+        assertEquals("Perfect convex C_{n}", Examples.displayName(ExampleFamily.PERFECT_CONVEX.nameOf(7)))
+        assertEquals("a-file", Examples.displayName("a-file"))
     }
 
     /** The stored properties are the computed ones, so the dialog can show and filter without computing. */

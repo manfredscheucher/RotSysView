@@ -146,9 +146,14 @@ class AppState(
     val exampleUrl: ExampleUrl?
         get() = example?.takeIf { rs == loaded }?.let { if (rsSet.size > 1) it.copy(params = it.params + (NUMBER_PARAM to "${setIndex + 1}")) else it }
 
+    /**
+     * The name for the toolbar status (an example's display name, the papers' names written
+     * `Pi_{5,1}^{oc}`, see [nameText]), with "set i/n" for a set of several.
+     */
     val title: String
         get() {
-            val base = if (rsSet.size > 1) "$name · set ${setIndex + 1}/${rsSet.size}" else name
+            val shown = Examples.displayName(name)
+            val base = if (rsSet.size > 1) "$shown · set ${setIndex + 1}/${rsSet.size}" else shown
             return if (rs == loaded) base else "$base (modified)"
         }
 
@@ -751,6 +756,24 @@ class AppState(
     /** Generates and loads member [n] of [family] (its link `?example=<id>&n=<n>`). */
     fun loadFamily(family: ExampleFamily, n: Int) =
         load(family.nameOf(n), family.generate(n), ExampleUrl(family.id, mapOf(FAMILY_N_PARAM to "$n")))
+
+    /**
+     * The loaded family and its n (from the Examples dialog, a link or the toolbar), also after edits;
+     * null for anything else. The toolbar offers n there (spec 2026-12-16, as ArrView).
+     */
+    val loadedFamily: Pair<ExampleFamily, Int>?
+        get() {
+            val e = example ?: return null
+            val f = ExampleFamily.byId(e.name) ?: return null
+            val n = e.params[FAMILY_N_PARAM]?.toIntOrNull()?.takeIf { it in f.minN..f.maxN } ?: return null
+            return f to n
+        }
+
+    /** The loaded family at another [n]: generated and loaded as the Examples dialog's Load (undoable, "Save changes?" first). */
+    fun changeFamilyN(n: Int) {
+        val (f, current) = loadedFamily ?: return
+        if (n != current && n in f.minN..f.maxN) leave { loadFamily(f, n) }
+    }
 
     fun showSet(index: Int) {
         if (index !in 0 until rsSet.size || index == setIndex) return

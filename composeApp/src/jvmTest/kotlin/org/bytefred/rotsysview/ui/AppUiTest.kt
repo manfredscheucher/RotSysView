@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
@@ -246,13 +247,13 @@ class AppUiTest {
         onNodeWithText("Examples…").performClick()
         onNodeWithText("Families").performClick()
         assertEquals(listOf(FAMILIES_KEY), s.examples.expanded.toList())
-        onNodeWithText("Perfect twisted T_n").performClick()
+        onNodeWithText("Perfect twisted Tn").performClick()
         onNodeWithText("Load").performClick()
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 6 && s.currentDrawing != null }
         assertEquals(ExampleFamily.PERFECT_TWISTED.generate(6), s.rs)
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples…").performClick()
-        onNodeWithText("Perfect twisted T_n").assertIsDisplayed()
+        onNodeWithText("Perfect twisted Tn").assertIsDisplayed()
         // collapsing the node that holds the selection clears it
         onNodeWithText("Families").performClick()
         assertNull(s.examples.family)
@@ -302,15 +303,17 @@ class AppUiTest {
     }
 
     @Test
-    fun examplesByPropertyWithTagsAndFilter() = runComposeUiTest {
+    fun examplesByPropertyAndFilter() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples…").performClick()
         // the families first, then the groups by property, the feedback box last; no source groups
         fun top(text: String) = onNodeWithText(text, substring = true).getUnclippedBoundsInRoot().top
-        assertTrue(top("Families") < top("All drawings of small K_n"))
-        assertTrue(top("All drawings of small K_n") < top("Obstructions to convexity"))
+        // exactly: the status line names the start example "All drawings of small Kn · set 1/102"
+        val allTop = onNodeWithText("All drawings of small Kn").getUnclippedBoundsInRoot().top
+        assertTrue(top("Families") < allTop)
+        assertTrue(allTop < top("Obstructions to convexity"))
         assertTrue(top("Obstructions to convexity") < top("Obstructions to h-convexity"))
         assertTrue(top("Plane Hamiltonian cycles") < top("Know a rotation system"))
         onNodeWithText("SAT framework examples").assertDoesNotExist()
@@ -319,23 +322,23 @@ class AppUiTest {
         onNodeWithTag("info-group-hconvex-obstruction").performClick()
         onNodeWithText("Pi6oh", substring = true).assertIsDisplayed()
         onNodeWithTag("info-group-hconvex-obstruction").performClick()
-        // an entry shows its properties as tags
+        // an entry is its label only, the paper's name where there is one (no property tags, spec 2026-12-16)
         onNodeWithText("Families").performClick()
-        assertTrue(top("Perfect convex C_n") < top("Perfect twisted T_n"))
-        onNodeWithTag("tags-Perfect convex C_n", useUnmergedTree = true).assertTextEquals("convex · h-convex · crossing-maximal")
+        assertTrue(top("Perfect convex Cn") < top("Perfect twisted Tn"))
         onNodeWithText("Obstructions to h-convexity").performClick()
-        onNodeWithTag("tags-Pi6oh", useUnmergedTree = true).assertTextEquals("convex")
+        onNodeWithText("Pi6oh").assertIsDisplayed()
+        onNodeWithText("convex · h-convex", substring = true).assertDoesNotExist()
         // the filter h-convex: T_n, the obstructions and the not h-convex groups go, the lists stay
-        onNodeWithText("Perfect twisted T_n").performClick()
+        onNodeWithText("Perfect twisted Tn").performClick()
         onNodeWithTag("filter-H_CONVEX").performClick()
         assertNull(s.examples.family)
-        onNodeWithText("Perfect twisted T_n").assertDoesNotExist()
+        onNodeWithText("Perfect twisted Tn").assertDoesNotExist()
         onNodeWithText("Obstructions to convexity").assertDoesNotExist()
         onNodeWithText("Obstructions to h-convexity").assertDoesNotExist()
         onNodeWithText("Plane Hamiltonian cycles").assertDoesNotExist()
         onNodeWithText("h-convex, every edge crossed").assertExists()
         // a list under the filter: Load keeps the h-convex members
-        onNodeWithText("All drawings of small K_n").performClick()
+        onNodeWithText("All drawings of small Kn").performClick()
         onNodeWithText("n = 6, the matching ones").performScrollTo().performClick()
         onNodeWithText("Load keeps the h-convex ones.").assertExists()
         onNodeWithText("Load").performClick()
@@ -357,18 +360,19 @@ class AppUiTest {
         // the Symmetries row of Properties (behind the dialog), the reworded heading, the row of the
         // unreviewed example (also unselected) and, when selected, its details
         onAllNodesWithTag("check-needed").assertCountEquals(2)
-        onNodeWithText("Avoiding C_k and T_k").performScrollTo().performClick()
+        onNodeWithText("Avoiding Ck and Tk").performScrollTo().performClick()
         onAllNodesWithTag("check-needed").assertCountEquals(3)
-        onNodeWithText("n = 20").performScrollTo().performClick()
-        onAllNodesWithTag("check-needed").assertCountEquals(4)
-        onNodeWithText("n = 21, no C_6").performScrollTo().performClick()
+        // selecting it adds nothing (the tag is on its row only, as in ArrView)
+        onNodeWithText("n = 20, no C6").performScrollTo().performClick()
+        onAllNodesWithTag("check-needed").assertCountEquals(3)
+        onNodeWithText("n = 21, no C6").performScrollTo().performClick()
         onAllNodesWithTag("check-needed").assertCountEquals(3)
         // a click says why
         onAllNodesWithTag("check-needed")[2].performClick()
         onNodeWithText("check needed: Not yet reviewed by the author").assertExists()
     }
 
-    /** Choosing a family or a set and changing its n or member computes nothing; Load generates. */
+    /** Choosing a family or a set and changing its n computes nothing; Load generates or decodes member 1. */
     @Test
     fun choosingInTheExamplesComputesNothing() = runComposeUiTest {
         val s = state()
@@ -381,29 +385,29 @@ class AppUiTest {
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples…").performClick()
         onNodeWithText("Families").performClick()
-        onNodeWithText("Perfect convex C_n").performClick()
+        onNodeWithText("Perfect convex Cn").performClick()
         onNodeWithTag("family-n-plus").performClick()
         onNodeWithTag("family-n").performTextReplacement("12")
-        onNodeWithText("Perfect twisted T_n").performClick()
+        onNodeWithText("Perfect twisted Tn").performClick()
         onNodeWithTag("family-n-minus").performClick()
-        onNodeWithText("All drawings of small K_n").performScrollTo().performClick()
-        onNodeWithText("n = 7, 11556 rotation systems").performScrollTo().performClick()
-        onNodeWithTag("example-index").performTextReplacement("500")
-        onNodeWithTag("example-index-plus").performClick()
+        onNodeWithText("All drawings of small Kn").performScrollTo().performClick()
+        onNodeWithText("n = 7 (11556)").performScrollTo().performClick()
+        // no member chooser (spec 2026-12-16): the toolbar's < > step through the list
+        onNodeWithTag("example-index").assertDoesNotExist()
         waitForIdle()
         assertEquals(generations, ExampleFamily.generations)
         assertEquals(decoded, n7.decodedCount)
         assertEquals(rs, s.rs)
         assertTrue(!s.computing)
-        // Load decodes just the chosen member
+        // Load decodes just the first member
         onNodeWithText("Load").performClick()
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 7 && s.currentDrawing != null }
-        assertEquals(n7.rotationSystem(500), s.rs)
-        assertEquals(500, s.setIndex)
+        assertEquals(n7.rotationSystem(0), s.rs)
+        assertEquals(0, s.setIndex)
         // a family: generated once, on Load
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples…").performClick()
-        onNodeWithText("Perfect twisted T_n").performScrollTo().performClick()
+        onNodeWithText("Perfect twisted Tn").performScrollTo().performClick()
         onNodeWithText("Load").performClick()
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 5 && s.currentDrawing != null }
         assertEquals(generations + 1, ExampleFamily.generations)
@@ -416,23 +420,26 @@ class AppUiTest {
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples…").performClick()
         // All drawings of small K_n > n = 5: the whole set of 5
-        onNodeWithText("All drawings of small K_n").performClick()
-        onNodeWithText("n = 5, 5 rotation systems").performClick()
-        // the description first, the sources behind the i
-        onNodeWithText("Up to relabeling and mirroring.").assertIsDisplayed()
-        onNodeWithText("Found in: Aichholzer", substring = true).assertDoesNotExist()
+        onNodeWithText("All drawings of small Kn").performClick()
+        onNodeWithText("n = 5 (5)").performClick()
+        // the description and the literature behind the i, nothing in front
+        onNodeWithText("Up to relabeling and mirroring.").assertDoesNotExist()
+        onNodeWithText("Aichholzer et al. 2015", substring = true).assertDoesNotExist()
         onNodeWithTag("info-example").performClick()
-        onNodeWithText("Found in: Aichholzer", substring = true).assertIsDisplayed()
-        onNodeWithText("Data: rotsys-sat rotsys.py 5 -a -lex").assertIsDisplayed()
-        onNodeWithText("OEIS A276110", substring = true).assertIsDisplayed()
+        onNodeWithText("Up to relabeling and mirroring.").assertIsDisplayed()
+        onNodeWithText("Literature:").assertIsDisplayed()
+        onNodeWithText("Bergold, Scheucher 2025, Investigating simple drawings of Kn using SAT").assertIsDisplayed()
+        onNodeWithText("Aichholzer et al. 2015, Empty triangles in good drawings of the complete graph").assertIsDisplayed()
+        // no "Found in:", no data source, no OEIS (spec 2026-12-16)
+        for (t in listOf("Found in:", "Data:", "OEIS")) onNodeWithText(t, substring = true).assertDoesNotExist()
         onNodeWithTag("info-example").performClick()
         waitForIdle()
         // collapsing the group clears the selection, Load is disabled again
-        onNodeWithText("All drawings of small K_n").performClick()
+        onNodeWithText("All drawings of small Kn").performClick()
         assertNull(s.examples.selected)
         onNodeWithText("Load").assertIsNotEnabled()
-        onNodeWithText("All drawings of small K_n").performClick()
-        onNodeWithText("n = 5, 5 rotation systems").performClick()
+        onNodeWithText("All drawings of small Kn").performClick()
+        onNodeWithText("n = 5 (5)").performClick()
         onNodeWithText("Load").performClick()
         waitUntil(timeoutMillis = 10_000) { s.rs.n == 5 && s.currentDrawing != null }
         assertEquals(5, s.rsSet.size)
@@ -447,7 +454,7 @@ class AppUiTest {
         onNodeWithText("Empty triangles").performScrollTo().performClick()
         onNodeWithText("n = 8, unlucky").performScrollTo().performClick()
         onNodeWithTag("info-example").performClick()
-        onNodeWithText("Found in: Bergold, Felsner", substring = true).assertExists()
+        onNodeWithText("Bergold et al. 2023, Using SAT to study plane Hamiltonian substructures in simple drawings").assertExists()
         onNodeWithTag("info-example").performClick()
         waitForIdle()
         onNodeWithText("Load").performClick()
@@ -456,9 +463,39 @@ class AppUiTest {
         // the tree is as it was left (both groups open, n = 8 selected)
         onNodeWithText("Rotation system").performClick()
         onNodeWithText("Examples…").performClick()
-        onNodeWithText("n = 5, 5 rotation systems").assertExists()
+        onNodeWithText("n = 5 (5)").assertExists()
         onNodeWithText("n = 8, unlucky").assertIsDisplayed()
-        onNodeWithTag("example-info").assertIsDisplayed()
+        assertEquals(Examples.byName("n8-unlucky"), s.examples.selected)
+        onNodeWithTag("info-example").assertIsDisplayed()
         onNodeWithText("Cancel").performClick()
+    }
+
+    /** A loaded family has its n in the toolbar: a new value loads after 400 ms, undo goes back (spec 2026-12-16, as ArrView). */
+    @Test
+    fun theToolbarStepsALoadedFamily() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        onNodeWithTag("toolbar-family-n").assertDoesNotExist()
+        s.loadFamily(ExampleFamily.PERFECT_CONVEX, 6)
+        waitForIdle()
+        assertEquals(ExampleFamily.PERFECT_CONVEX to 6, s.loadedFamily)
+        onNodeWithTag("toolbar-status").assertTextContains("Perfect convex Cn  ·  n = 6", substring = true)
+        onNodeWithTag("toolbar-family-n-plus").performClick()
+        waitUntil(timeoutMillis = 3_000) { s.rs.n == 7 }
+        assertEquals(ExampleFamily.PERFECT_CONVEX.generate(7), s.rs)
+        assertEquals(ExampleUrl("perfect-convex", mapOf(FAMILY_N_PARAM to "7")), s.exampleUrl)
+        s.undo()
+        waitForIdle()
+        assertEquals(6, s.rs.n)
+        assertEquals(ExampleFamily.PERFECT_CONVEX to 6, s.loadedFamily)
+        onNodeWithTag("toolbar-family-n").assertTextEquals("6")
+        // a typed n out of range loads nothing; the minimum disables −
+        onNodeWithTag("toolbar-family-n").performTextReplacement("99")
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        assertEquals(6, s.rs.n)
+        s.loadFamily(ExampleFamily.PERFECT_CONVEX, 4)
+        waitForIdle()
+        onNodeWithTag("toolbar-family-n-minus").assertIsNotEnabled()
     }
 }

@@ -72,22 +72,27 @@ the browser.
 All of these are in the Rotation system menu.
 
 **Examples…** lists the bundled rotation systems by property. "Show only:" at the top filters by
-convex, h-convex, generalized twisted and crossing-maximal (several: all of them). Every entry shows
-its properties as small tags; a group header's "i" says what the property is.
+convex, h-convex, generalized twisted and crossing-maximal (several: all of them). A group header's
+"i" says what the property is.
 
-- Families: Perfect convex C_n (n = 4 to 20) and Perfect twisted T_n (n = 4 to 18), generated for the
-  n you choose (default 6) with `−` and `+` or by typing.
-- All drawings of small K_n: every simple drawing of K_n for n = 4 to 7 up to relabeling and
-  mirroring, 2, 5, 102 and 11556 drawings.
-- Obstructions to convexity (Pi5,1oc = T_5 and Pi5,2oc), Obstructions to h-convexity (Pi6oh).
-- h-convex, every edge crossed; h-convex, no 4-crossing family; Avoiding C_k and T_k (check needed); Empty triangles;
-  Plane Hamiltonian cycles.
+- Families: Perfect convex C<sub>n</sub> (n = 4 to 20) and Perfect twisted T<sub>n</sub> (n = 4 to 18),
+  generated for the n you choose (default 6) with `−` and `+` or by typing.
+- All drawings of small K<sub>n</sub>: every simple drawing of K<sub>n</sub> for n = 4 to 7 up to
+  relabeling and mirroring, 2, 5, 102 and 11556 drawings.
+- Obstructions to convexity (Pi<sub>5,1</sub><sup>oc</sup> = T<sub>5</sub> and Pi<sub>5,2</sub><sup>oc</sup>),
+  Obstructions to h-convexity (Pi<sub>6</sub><sup>oh</sup>).
+- h-convex, every edge crossed; h-convex, no 4-crossing family; Avoiding C<sub>k</sub> and T<sub>k</sub>
+  (check needed); Empty triangles; Plane Hamiltonian cycles.
 
-The selected entry shows its description; its "i" shows details (bounds, sections), where it was found
-(papers), OEIS and data pages, and where the bundled data is from. An entry with several rotation systems has a number field with `−` and `+` to
-choose one ("1 of 102"; a number out of range disables Load). Load opens the whole set at the chosen
-member, so you can step through the others with `<` `>`; under a filter, Load keeps only the matching
-members. Choosing an entry, its n or member computes nothing; only Load does. Closing the group that
+Entries are named as in the papers, with sub- and superscripts (Pi<sub>5,1</sub><sup>oc</sup>), otherwise
+"n = 12" or "n = 12, no T<sub>8</sub>" (n and what tells it apart from the other entries of its group);
+a list shows its size ("n = 6 (102)"). The status line names a loaded example the same way, after its
+group ("Empty triangles, unlucky"). A selected entry has an "i": what it is, and under "Literature:" its
+papers ("Bergold, Scheucher 2025, Investigating simple drawings of K<sub>n</sub> using SAT"), linked;
+entries not in a paper have no Literature block. Load opens a list at its first rotation system; `<`
+`>` in the toolbar step through it; under a filter, Load keeps only the matching members. A loaded
+family has its n in the toolbar ("n: − 6 +"): stepping or typing another n loads the family at that n
+(undo goes back). Choosing an entry or its n computes nothing; only Load does. Closing the group that
 holds the selected entry clears the selection. The dialog remembers its state while the app runs.
 The yellow box at the bottom has a mail address for sending interesting rotation systems or feedback.
 
