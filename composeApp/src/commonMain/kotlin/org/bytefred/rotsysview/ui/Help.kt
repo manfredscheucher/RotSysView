@@ -104,7 +104,7 @@ private val GENERAL_TEXT = listOf(
     SPHERE_TEXT,
     "The Rotation system menu has Examples…, Import… and Export… (text), Open file…, Save file… and " +
         "Export SVG…; a set of several systems: < > in the toolbar or PageUp / PageDown step through it. Examples… " +
-        "opens an entry at its first system; for a family the toolbar's n field changes n. The (i) of an entry says " +
+        "opens an entry at its first system; for a family the toolbar's n field changes n. The (i) of the selected entry says " +
         "what it is and lists its literature. Undo and Redo are in the Edit menu.",
     EXAMPLE_LINK_TEXT,
 )

@@ -6,8 +6,8 @@
   "description": "Up to relabeling and mirroring.",
   "links": [
     {"title": "Investigating simple drawings of K_{n} using SAT", "authors": "Bergold, Scheucher", "year": 2025, "url": "https://arxiv.org/abs/2504.02650"},
-    {"title": "Empty triangles in good drawings of the complete graph", "authors": "Aichholzer et al.", "year": 2015, "url": "https://arxiv.org/abs/1306.5081"},
-    {"title": "Closing in on Hill's conjecture", "authors": "Balogh, Lidický, Salazar", "year": 2019, "url": "https://arxiv.org/abs/1711.08958"}
+    {"title": "Empty triangles in good drawings of the complete graph", "authors": "Aichholzer et al.", "year": 2013, "url": "https://arxiv.org/abs/1306.5081"},
+    {"title": "Closing in on Hill's conjecture", "authors": "Balogh, Lidický, Salazar", "year": 2017, "url": "https://arxiv.org/abs/1711.08958"}
   ],
   "source": "rotsys-sat rotsys.py 5 -a -lex",
   "rotation_systems": [

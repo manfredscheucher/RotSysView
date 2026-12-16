@@ -7,7 +7,7 @@
   "properties": [],
   "links": [
     {"title": "Using SAT to study plane Hamiltonian substructures in simple drawings", "authors": "Bergold et al.", "year": 2023, "url": "https://arxiv.org/abs/2305.09432"},
-    {"title": "Empty triangles in good drawings of the complete graph", "authors": "Aichholzer et al.", "year": 2015, "url": "https://arxiv.org/abs/1306.5081"}
+    {"title": "Empty triangles in good drawings of the complete graph", "authors": "Aichholzer et al.", "year": 2013, "url": "https://arxiv.org/abs/1306.5081"}
   ],
   "source": "rotsys-sat examples/empty_triangles/n8unlucky.json0",
   "rotation_systems": [

@@ -3,6 +3,36 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-16: No Greek letters, arXiv years, (i) only on the selected leaf (Manfred's decisions)
+
+### Request (Manfred, via the coordinator, translated)
+
+Three decisions for ArrView, PoCoView and RotSysView: (1) no Greek letters in the UI, the rule of
+2026-11-30 stands; RotSysView's "Pi_{5,1}^{oc}" stays, ArrView's N_6^Δ gets a non-Greek rendering;
+(2) literature years are always the year of the first arXiv version, in every "Literature:" line and
+every `year` field; a paper without an arXiv version gets its publication year (listed in
+CHECK_NEEDED); every year checked on the arXiv abs page; (3) the (i) appears only on the selected leaf
+of the examples tree (RotSysView already does).
+
+### Done
+
+- Greek letters: the labels keep the word "Pi" (Pi_{5,1}^{oc}, Pi_{5,2}^{oc}, Pi_{6}^{oh}); ArrView
+  now writes N_{6}^{tri}, so the apps follow one rule. No Greek letters in visible text.
+- Years (rule in `doc/DEVELOPMENT.md`): Aichholzer et al. (empty triangles) 2015 -> 2013, Balogh,
+  Lidický, Salazar 2019 -> 2017; Bergold et al. 2023 and Bergold, Scheucher 2025 unchanged. The About
+  dialog's "Literature" list (`ui/Dialogs.kt` PAPERS) keeps its full references with journal years
+  (not "Literature:" lines of the examples; check needed).
+- (i): unchanged (selected leaf only); Help now says "The (i) of the selected entry".
+
+### Checked (paper, year), arXiv abs page "Submitted on" of v1, 2026-12-16
+
+| Paper | arXiv | Year |
+|---|---|---|
+| Bergold, Scheucher, Investigating simple drawings of K_n using SAT | 2504.02650 (3 Apr 2025) | 2025 |
+| Bergold et al., Using SAT to study plane Hamiltonian substructures in simple drawings | 2305.09432 (16 May 2023) | 2023 |
+| Aichholzer et al., Empty triangles in good drawings of the complete graph | 1306.5081 (21 Jun 2013) | 2013 |
+| Balogh, Lidický, Salazar, Closing in on Hill's conjecture | 1711.08958 (24 Nov 2017) | 2017 |
+
 ## 2026-12-16: Example names, Literature, no member chooser, family n in the toolbar (as ArrView)
 
 ### Request (Manfred, via the coordinator, translated)

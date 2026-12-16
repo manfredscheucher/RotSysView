@@ -88,7 +88,8 @@ Entries are named as in the papers, with sub- and superscripts (Pi<sub>5,1</sub>
 "n = 12" or "n = 12, no T<sub>8</sub>" (n and what tells it apart from the other entries of its group);
 a list shows its size ("n = 6 (102)"). The status line names a loaded example the same way, after its
 group ("Empty triangles, unlucky"). A selected entry has an "i": what it is, and under "Literature:" its
-papers ("Bergold, Scheucher 2025, Investigating simple drawings of K<sub>n</sub> using SAT"), linked;
+papers ("Bergold, Scheucher 2025, Investigating simple drawings of K<sub>n</sub> using SAT"; the year of
+the first arXiv version), linked;
 entries not in a paper have no Literature block. Load opens a list at its first rotation system; `<`
 `>` in the toolbar step through it; under a filter, Load keeps only the matching members. A loaded
 family has its n in the toolbar ("n: − 6 +"): stepping or typing another n loads the family at that n

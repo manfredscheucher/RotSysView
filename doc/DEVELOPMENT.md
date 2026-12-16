@@ -81,7 +81,10 @@ and paper titles use the same markup. `"description"`: one or two sentences behi
 the literature, papers only, each `{"title", "authors", "year", "url"}` (the arXiv abs page, else the
 DOI; "First et al." for more than three authors; ArrView's and PoCoView's schema), shown behind the
 "i" under "Literature:" as "Authors year, Title" (`ExampleLink.citation`); `[]` for a set not in a
-paper. No data source or "Found in:" line is shown; `"source"` stays for provenance. Databases and
+paper. `year` is always the year of the first arXiv version ("Submitted on <date> (v1)" on the abs
+page), also when the paper appeared later in a journal; only a paper without an arXiv version gets its
+publication year (listed in `doc/CHECK_NEEDED.md`). The same rule holds in ArrView and PoCoView
+(Manfred, 2026-12-16; the checked pairs are in `doc/SPEC.md`). No data source or "Found in:" line is shown; `"source"` stays for provenance. Databases and
 websites are in Help > Further reading. The files were converted by
 `scripts/probe/ConvertExamplesProbe.kt`, then edited by `scripts/probe/trim_example_texts.py` and
 `scripts/probe/regroup_examples.py` (one-offs).
