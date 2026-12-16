@@ -56,6 +56,34 @@ class RenderTest {
         render(s, "portrait.png", w = 420, h = 860)
     }
 
+    /** The sphere view: both styles, families, a system that is not drawable, a narrow window. */
+    @Test
+    fun sphereView() {
+        val s = state()
+        runBlocking { s.awaitLayout() }
+        s.showSphere()
+        runBlocking { s.awaitSphere() }
+        assertNotNull(s.sphere)
+        render(s, "sphere-start-draw2.png")
+        s.changeStyle(DrawStyle.ROTSYS)
+        runBlocking { s.awaitLayout(); s.awaitSphere() }
+        render(s, "sphere-start-rotsys.png")
+        s.changeStyle(DrawStyle.DRAW2)
+        for ((family, n) in listOf(ExampleFamily.PERFECT_CONVEX to 9, ExampleFamily.PERFECT_TWISTED to 10)) {
+            s.loadFamily(family, n)
+            runBlocking { s.awaitLayout(); s.awaitSphere() }
+            assertEquals(s.rs, s.sphere?.rs)
+            render(s, "sphere-${family.id}-$n.png")
+        }
+        s.load("pi4", RotationSystem(Pattern.PI4.rows))
+        runBlocking { s.awaitLayout(); s.awaitSphere() }
+        assertEquals(null, s.sphere)
+        render(s, "sphere-not-drawable.png")
+        s.loadFamily(ExampleFamily.PERFECT_CONVEX, 6)
+        runBlocking { s.awaitLayout(); s.awaitSphere() }
+        render(s, "sphere-portrait.png", w = 420, h = 860)
+    }
+
     @Test
     fun flipChangesTheSystemAndUndoRestoresIt() {
         val s = state()

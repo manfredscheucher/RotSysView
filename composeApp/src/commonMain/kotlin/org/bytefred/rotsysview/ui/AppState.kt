@@ -35,10 +35,12 @@ import org.bytefred.rotsysview.core.PlanarizationMethod
 import org.bytefred.rotsysview.core.RotDrawing
 import org.bytefred.rotsysview.core.RotLayout
 import org.bytefred.rotsysview.core.RotationSystem
+import org.bytefred.rotsysview.core.SphereDrawing
+import org.bytefred.rotsysview.core.SphereLayout
 import org.bytefred.rotsysview.core.TextFormat
-import org.bytefred.rotsysview.core.cornerFace
 import org.bytefred.rotsysview.core.defaultOuterFace
 import org.bytefred.rotsysview.core.faceKey
+import org.bytefred.rotsysview.core.flipFaces
 import org.bytefred.rotsysview.core.flipped
 import org.bytefred.rotsysview.core.obstruction
 import org.bytefred.rotsysview.core.planarizeDraw2
@@ -234,8 +236,7 @@ class AppState(
     /** The faces of the current drawing that each flip touches: the corners at a (b, c) and at b (c, a). */
     fun flipFaces(flip: Flip): Set<Int> {
         val d = currentDrawing ?: return emptySet()
-        val p = d.planarization
-        return setOf(cornerFace(p, flip.a, flip.b, flip.c), cornerFace(p, flip.b, flip.c, flip.a)).filter { it >= 0 }.toSet()
+        return flipFaces(d.planarization, flip)
     }
 
     /** The flips touching face [f] of the current drawing. */
@@ -327,6 +328,110 @@ class AppState(
     private val cache = LinkedHashMap<LayoutKey, RotDrawing>()
     private val planarizations = LinkedHashMap<Pair<RotationSystem, PlanarizationMethod>, Planarization?>()
     private var layoutJob: Job? = null
+
+    // ---- sphere view: the drawing on a rotatable sphere -----------------------------------
+    // (before the init below, whose relayout() reads [sphereView])
+
+    /** Whether the canvas shows the drawing on the sphere ([SphereCanvas], spec 2026-12-16 "Sphere view"). */
+    var sphereView by mutableStateOf(false)
+        private set
+
+    /** The sphere drawing shown: of the plane drawing shown, or of the previous one while [sphereComputing]; null before the first. */
+    var sphere by mutableStateOf<SphereDrawing?>(null)
+        private set
+
+    /** The rotation and zoom of the sphere view (kept while the rotation system changes, reset on entering). */
+    val sphereTransform = SphereTransform()
+
+    /** Whether the sphere drawing of the shown rotation system is being computed (the previous one may still show). */
+    var sphereComputing by mutableStateOf(false)
+        private set
+
+    private var sphereJob: Job? = null
+
+    /** The sphere drawings by the plane drawing they start from (the layout cache keeps those objects). */
+    private val sphereCache = LinkedHashMap<RotDrawing, SphereDrawing>()
+
+    /** View menu "Sphere (3D)": on or off. */
+    fun toggleSphere() = if (sphereView) closeSphere() else showSphere()
+
+    /** Shows the drawing on the sphere (for a system that is not drawable, the reason). */
+    fun showSphere() {
+        if (sphereView) return
+        clearHighlights()
+        sphereTransform.reset()
+        sphereView = true
+        relayoutSphere()
+    }
+
+    /** Back to the plane drawing. */
+    fun closeSphere() {
+        sphereJob?.cancel()
+        sphereJob = null
+        sphereView = false
+        sphereComputing = false
+        sphere = null
+    }
+
+    /**
+     * Computes the sphere drawing of the current rotation system in the background, from its plane
+     * drawing once that is done (the previous sphere drawing stays until then). Without a plane drawing
+     * (not drawable) there is none; the view says why ([drawError]).
+     */
+    private fun relayoutSphere() {
+        if (!sphereView) return
+        sphereJob?.cancel()
+        val plane = layoutJob
+        // the plane drawing is there and its sphere drawing cached: at once (undo, redo, set steps)
+        if (plane?.isActive != true) currentDrawing?.let { sphereCache.remove(it) }?.let {
+            sphereCache[currentDrawing!!] = it
+            sphere = it
+            sphereComputing = false
+            return
+        }
+        sphereComputing = true
+        sphereJob = scope.launch {
+            plane?.join()
+            // no plane drawing of the current settings (not drawable, or no planarization found)
+            val start = currentDrawing?.takeIf { drawError == null }
+            if (start == null) {
+                sphereComputing = false
+                sphere = null
+                return@launch
+            }
+            sphereCache.remove(start)?.let {
+                // most recently used last
+                sphereCache[start] = it
+                sphere = it
+                sphereComputing = false
+                return@launch
+            }
+            val result = try {
+                withContext(layoutContext) {
+                    val layout = SphereLayout(start)
+                    while (!layout.step()) yield()
+                    layout.drawing()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // not seen so far: a note instead of a crash, no stale drawing of another rotation system
+                showNote("Cannot draw on the sphere: ${e.message}")
+                sphereComputing = false
+                if (sphere?.rs != rs) sphere = null
+                return@launch
+            }
+            sphereCache[start] = result
+            while (sphereCache.size > SPHERE_CACHE_SIZE) sphereCache.remove(sphereCache.keys.first())
+            sphere = result
+            sphereComputing = false
+        }
+    }
+
+    /** Waits until the sphere drawing is computed (tests). */
+    suspend fun awaitSphere() {
+        sphereJob?.join()
+    }
 
     init {
         loadDisplayPrefs()
@@ -438,7 +543,7 @@ class AppState(
     private fun relayout() {
         layoutJob?.cancel()
         val key = LayoutKey(rs, style, method, outerKey, layoutSettings)
-        cache[key]?.let { drawing = it; drawError = null; computing = false; return }
+        cache[key]?.let { drawing = it; drawError = null; computing = false; relayoutSphere(); return }
         computing = true
         drawError = null
         layoutJob = scope.launch {
@@ -456,6 +561,7 @@ class AppState(
             drawError = null
             drawing = result
         }
+        relayoutSphere()
     }
 
     /** The planarization of [rs] by [method], cached; null if none is found. */
@@ -802,6 +908,9 @@ class AppState(
         val LINE_WIDTH_RANGE = 0.5f..8f
         const val DEFAULT_MAX_WIDGETS = 2
         private const val CACHE_SIZE = 32
+
+        /** Sphere drawings kept (undo / redo and set steps are instant). */
+        private const val SPHERE_CACHE_SIZE = 8
         private const val FILTER_YIELD_EVERY = 64
 
         /** Routing gives up after this long (it backtracks; a few large examples take too long). */

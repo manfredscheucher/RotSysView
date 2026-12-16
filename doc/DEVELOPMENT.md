@@ -26,6 +26,7 @@ Single module `composeApp`, package `org.bytefred.rotsysview`; `core/` is pure K
 | `Planarization.kt` | planarization by search, planarity test | pyrslib `draw2.sage` |
 | `Tutte.kt` | iterated Tutte embedding | ArrView (keep in sync), weights of pyrslib |
 | `Layout.kt` | outer face, B-splines, face polygons | `graph_2_ipe`, draw2 / rotsys_draw |
+| `Sphere.kt` | sphere layout (spherical Tutte, certificate, curves) | ArrView's `core/Sphere.kt` (see SPEC 2026-12-16) |
 | `Formats.kt`, `Examples.kt` | text formats, bundled examples | |
 
 The UI is ported from ArrView (which took it from PoCoView). `Tutte.kt`, `Geometry.kt` and the UI

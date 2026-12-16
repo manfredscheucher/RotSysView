@@ -101,6 +101,7 @@ private val GENERAL_TEXT = listOf(
         "on a Mac, long press on touch screens) for its flips and Make outer face. Drag to pan, zoom with the wheel " +
         "or by pinching.",
     "A rotation system that is not drawable is shown with the obstruction it contains (Pi4o, Pi5,1o or Pi5,2o).",
+    SPHERE_TEXT,
     "The Rotation system menu has Examples…, Import… and Export… (text), Open file…, Save file… and " +
         "Export SVG…; a set of several systems: < > in the toolbar or PageUp / PageDown step through it. Undo " +
         "and Redo are in the Edit menu.",
@@ -111,12 +112,17 @@ private val GENERAL_TEXT = listOf(
 private const val EXAMPLE_LINK_TEXT = "On the web, the address of the page names the example shown (?example=<name>, " +
     "&number=<k> for member k of a set, &n=<n> for C_n and T_n), so it can be shared as a link to that example."
 
+/** The sphere view (2026-12-16). */
+private const val SPHERE_TEXT = "View > Sphere (3D) shows the drawing on a sphere, the back side faint. Drag to rotate, " +
+    "wheel or pinch to zoom, arrow keys turn it, 0 resets. It stays on while you flip, undo or step through a set; " +
+    "Back to plane or Esc returns."
+
 /** The Symmetries row of Properties (2026-12-08). */
 private const val SYMMETRIES_TEXT = "Symmetries (in Properties): how many vertex relabelings keep every rotation " +
     "(rotations) or reverse every rotation (mirrored), e.g. 12 (6 rotations, 6 mirrored)."
 
 /** Paragraphs not yet approved by Manfred (doc/CHECK_NEEDED.md). */
-private val CHECK_NEEDED_HELP = setOf(EXAMPLE_LINK_TEXT, SYMMETRIES_TEXT)
+private val CHECK_NEEDED_HELP = setOf(EXAMPLE_LINK_TEXT, SYMMETRIES_TEXT, SPHERE_TEXT)
 
 private val VISUALIZATION_TEXT = listOf(
     "Every crossing becomes a vertex (the planarization). Settings > Planarization chooses how the order of the " +
@@ -163,16 +169,17 @@ private val FURTHER_READING = listOf(
 
 /** The keyboard shortcuts page: key and action. */
 private val SHORTCUTS = listOf(
-    "Esc" to "close the open menu",
+    "Esc" to "close the open menu; leave the sphere view",
     "Ctrl+O" to "open a file",
     "Ctrl+S" to "save to a file",
     "Ctrl+Z" to "undo",
     "Ctrl+Shift+Z or Ctrl+Y" to "redo",
     "+ / −" to "zoom in / out",
-    "Home or 0" to "fit",
+    "Home or 0" to "fit (on the sphere: reset the view)",
+    "Arrow keys" to "turn the sphere",
     "PageUp or , / PageDown or ." to "previous / next rotation system of a file or example set",
     "Mouse" to "click a light yellow face to flip, right-click a face (long press on touch screens) for its " +
-        "menu, drag to pan, wheel or pinch to zoom",
+        "menu, drag to pan (on the sphere: to rotate), wheel or pinch to zoom",
 )
 
 private const val SHORTCUTS_NOTE = "On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. The keys " +

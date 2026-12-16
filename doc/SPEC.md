@@ -3,6 +3,85 @@
 Newest first. Requests are Manfred's (summarized, quoted where useful), decisions and
 interpretations are recorded so that a reviewer can check them.
 
+## 2026-12-16: Sphere view (3D)
+
+### Request (Manfred, via the coordinator)
+
+"You can also do the sphere option in RotSysView, the default stays the plane." The same as ArrView's
+sphere view (ArrView `doc/SPEC.md`, 2026-12-14 "Sphere view (3D)"): the plane drawing of the current
+object is the start, spread on the sphere, edges as smooth curves on the sphere, the same certificate
+(embedding and rotation system kept), the same look (real 3D: shading, slight perspective, front and back
+clearly apart, smooth curves), the same controls (arcball drag, touch drag, wheel / pinch, keys), the same
+menu entry View > Sphere (3D) and bar texts; the default stays the plane view.
+
+### Done (the implementation mirrors ArrView's: same decisions, same check-needed items)
+
+- `core/Sphere.kt`, `SphereLayout`: the graph is the vertex-edge-face graph of the planarization with a
+  vertex for every face (the outer one too): the vertices of K_n and the crossings, one segment vertex
+  per edge of the planarization, one face vertex per face. (1) Start: the plane drawing shown (its
+  straight-line Tutte embedding, `RotDrawing.positions`, its outer face, so Make outer face and the
+  Settings change the start), a segment vertex at the middle of its segment, a face vertex at the mean
+  of its corners, inverse stereographic projection scaled so the mean height is 0, the outer face's
+  vertex at the north pole; mirrored if needed so the faces are counterclockwise seen from outside.
+  (2) Spread: spherical Tutte sweeps (uniform weights) with the centering by the centroid of the
+  planarization's vertices; a sweep is kept only if the drawing is still a certified embedding; at
+  most 400 sweeps. (3) Curves: each segment is a smooth curve through its two ends (Hermite pieces,
+  tangents along its edge of K_n, the same tangent on both sides of a crossing), else through its
+  segment vertex too, else two great-circle pieces through the segment vertex; halved until every piece
+  is at most 0.04 rad.
+- Certificate (`SphereLayout.certifyDrawing`): per face, the triangles from its vertex to every piece
+  of its boundary are all counterclockwise and together have area 4π: an embedding. The faces are
+  oriented by the rotation system (`counterclockwiseFaces`: at vertex 0 the face cycles must turn as
+  its rotation says), so the certificate also says the drawing has the rotation system, not its
+  mirror image. Independent test checks (`SphereCheck`): no two pieces meet except at common ends, at
+  every vertex of K_n the edges leave in its rotation (counterclockwise seen from outside), at every
+  crossing the two edges alternate, all points on the unit sphere. If it ever fails, the bar says
+  "not verified: curves may cross".
+- View (`ui/SphereCanvas.kt`, ArrView's renderer): View > Sphere (3D) (a check item; in the sphere view
+  View's Fit reads Reset view and Zoom acts on the sphere), the canvas replaced by a bar
+  "Sphere: drag to rotate" (i) (check needed), Reset view, Back to plane (also Esc). The same look:
+  perspective (eye at 5 radii), lit translucent body, highlight, shadow, shaded translucent front
+  faces, front curves thinner towards the rim, back side tinted with dashed thinner curves under a
+  veil; arcball (mouse and touch), wheel and pinch zoom (0.5 to 6), arrow keys 10 degrees, + / -,
+  0 / Home reset. The view stays on through flips, set steps, loads, undo / redo and setting changes
+  (computed in the background after the plane drawing, "Computing…" over the previous one, 8 cached).
+  A system that is not drawable shows the plane canvas's reason ("Cannot draw: ...") instead.
+- Tests: `SphereLayoutTest` (C_4, T_5, C_9, T_10, members of n6-all and n7-all, the start example in
+  both styles, all drawings of K_4 to K_6, C_16 and T_16: certified, rotation system kept, no crossing
+  pieces, smooth at the crossings; the certificate rejects the mirror image and a broken drawing),
+  `SphereUiTest` (menu, mouse and touch drag, wheel, keys, Reset view, View menu, (i), set step, flip,
+  Ctrl+Z, a system that is not drawable, Esc, Back to plane), `RenderTest.sphereView` (screenshots).
+  JVM times of the layout (after the plane drawing): n <= 10 under 0.2 s, C_20 0.6 s, the n = 23
+  example 0.5 s.
+
+### What differs from ArrView, and why
+
+- No rounding phase: ArrView pulls each pseudocircle towards its best-fit plane so it looks like a
+  real circle; the edges of K_n are no circles, so there is nothing to round.
+- The sweeps go vertex by vertex (Gauss-Seidel) and a vertex whose move would flip one of its fan
+  triangles halves its own step (or stays); ArrView moves all vertices at once and halves the step of
+  all. With ArrView's way the twisted drawings stalled at once (T_10 after 16 sweeps, the longest
+  segment 243 times the shortest; T_16 4800 times), because the plane drawing's tiny regions flip with
+  any common step. Vertex by vertex: T_10 12, T_16 70, C_9 7; the pictures spread over the whole
+  sphere. The centering is halved while it would break the embedding.
+- Faces filled: the canvas fills no triangles and digons as ArrView does, but the faces where a click
+  flips (light yellow); the sphere fills those, the outer one too (on the sphere no face is outer).
+  Nothing can be clicked on the sphere, so the fill only marks where the flips are.
+- Colors as on the canvas: Edge colors (one color per edge) or Vertex colors (edge ab in the color of
+  a, dashed in the color of b on top in front; on the back only the color of a, dashed).
+- The vertices of K_n are drawn as on the canvas in front (with their numbers, Settings > Vertex
+  numbers) and as small faded dots on the back; crossings are not marked (the canvas does not mark
+  them either). ArrView marks the back crossings, which are its vertices.
+- No "not while inserting" reason (RotSysView has no insert mode).
+
+### Decisions (Claude's, check needed)
+
+- As ArrView: view only (no clicks, Export SVG exports the plane drawing), uniform weights, centering
+  by the centroid of the planarization's vertices, the entry in the View menu, the bar wording, its (i)
+  text, "Back to plane", "not verified: curves may cross", the start tilt and the look.
+- RotSysView's own: the start is the plane drawing shown (with its outer face), the vertex-by-vertex
+  sweeps, the flip faces filled, the back vertex dots, the colors of Vertex colors on the back.
+
 ## 2026-12-08: Symmetries in Properties
 
 ### Request (Manfred, uniform for ArrView, PoCoView, RotSysView)

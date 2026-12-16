@@ -14,25 +14,35 @@ class CurveStroke(val edge: Edge, val pieces: List<Cubic>, val color: Color, val
 class VertexMark(val vertex: Int, val at: Point, val fill: Color, val labelColor: Color)
 
 /**
- * The curves of [d] in [scheme]: draw2, one curve per edge in the color of its edge (edges in
- * `combinations` order); rotsys_draw, edge ab in the color of a and dashed on top in the color of b.
+ * The colors of the [edges] (sorted) of K_n in [scheme]: draw2, each edge in its own color (edges in
+ * `combinations` order); rotsys_draw, edge ab in the color of a with [EdgeColors.dashed] in the color of b
+ * on top (the canvas, the SVG and the sphere view color the same way).
  */
+fun edgeColors(edges: List<Edge>, n: Int, style: DrawStyle, scheme: ColorScheme): Map<Edge, EdgeColors> = when (style) {
+    DrawStyle.DRAW2 -> edges.withIndex().associate { (i, e) -> e to EdgeColors(scheme.color(i, edges.size, style), null) }
+    DrawStyle.ROTSYS -> edges.associateWith { e -> EdgeColors(scheme.color(e.a, n, style), scheme.color(e.b, n, style)) }
+}
+
+/** The color of an edge, and the color dashed on top of it (rotsys_draw) or null. */
+class EdgeColors(val color: Color, val dashed: Color?)
+
+/** The curves of [d] in [scheme] ([edgeColors]): a solid one per edge, for rotsys_draw a dashed one on top. */
 fun curveStrokes(d: RotDrawing, scheme: ColorScheme): List<CurveStroke> {
-    val n = d.rs.n
     val edges = d.curves.keys.sorted()
-    return when (d.style) {
-        DrawStyle.DRAW2 -> edges.mapIndexed { i, e -> CurveStroke(e, d.curves.getValue(e), scheme.color(i, edges.size, d.style), false) }
-        DrawStyle.ROTSYS -> edges.flatMap { e ->
-            val c = d.curves.getValue(e)
-            listOf(CurveStroke(e, c, scheme.color(e.a, n, d.style), false), CurveStroke(e, c, scheme.color(e.b, n, d.style), true))
-        }
+    val colors = edgeColors(edges, d.rs.n, d.style, scheme)
+    return edges.flatMap { e ->
+        val c = d.curves.getValue(e)
+        val ec = colors.getValue(e)
+        listOfNotNull(CurveStroke(e, c, ec.color, false), ec.dashed?.let { CurveStroke(e, c, it, true) })
     }
 }
 
 /** The vertices: black disks (draw2) or disks in the vertex colors (rotsys_draw), labeled with their number. */
-fun vertexMarks(d: RotDrawing, scheme: ColorScheme): List<VertexMark> = d.vertices.mapIndexed { v, at ->
-    when (d.style) {
-        DrawStyle.DRAW2 -> VertexMark(v, at, Color.Black, Color.Black)
-        DrawStyle.ROTSYS -> VertexMark(v, at, scheme.color(v, d.rs.n, d.style), Color.Black)
-    }
+fun vertexMarks(d: RotDrawing, scheme: ColorScheme): List<VertexMark> =
+    d.vertices.mapIndexed { v, at -> VertexMark(v, at, vertexFill(v, d.rs.n, d.style, scheme), Color.Black) }
+
+/** The fill of vertex [v] of K_n: black (draw2) or its color (rotsys_draw). */
+fun vertexFill(v: Int, n: Int, style: DrawStyle, scheme: ColorScheme): Color = when (style) {
+    DrawStyle.DRAW2 -> Color.Black
+    DrawStyle.ROTSYS -> scheme.color(v, n, style)
 }

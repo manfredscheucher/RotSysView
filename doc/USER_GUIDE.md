@@ -134,6 +134,21 @@ for such an edit.
 - Pointing at an edge thickens it and names it ("edge {0,1}") in the lower left corner.
 - Settings → Vertex numbers turns the numbers next to the vertices on and off.
 
+## Sphere view
+
+View → Sphere (3D) shows the drawing on a sphere, where no face is the outer one (check needed). The plane
+drawing is the start; its vertices and crossings are then spread over the sphere. The back side shows through,
+its edges dashed and its vertices as small dots. The faces where a flip is possible are light yellow, as in the
+plane.
+
+- Drag (mouse or finger) to rotate, wheel or pinch to zoom; the arrow keys turn it by 10°, `+`/`-` zoom,
+  `0` or Home and the bar's Reset view go back to the start view. View → Zoom in / Zoom out / Reset view act
+  on the sphere too.
+- Nothing can be clicked on the sphere. Flips (Flips widget), undo and redo, `<` `>` in a set and loading
+  still work; the sphere follows ("Computing…" while it is computed).
+- Back to plane or Esc returns to the plane drawing. Export SVG always exports the plane drawing.
+- The drawing is checked: if the check ever fails, the bar says "not verified: curves may cross".
+
 ## Flip
 
 A click on a light yellow face flips. If several flips touch that face, a menu headed "Flip" lists them
@@ -270,20 +285,21 @@ texts, and the feedback box last.
 
 | Key or gesture | Action |
 |---|---|
-| Esc | close the open menu |
+| Esc | close the open menu; leave the sphere view |
 | Ctrl+O | open a file |
 | Ctrl+S | save to a file |
 | Ctrl+Z | undo |
 | Ctrl+Shift+Z or Ctrl+Y | redo |
 | + / - | zoom in / out |
-| Home or 0 | fit |
+| Home or 0 | fit (sphere view: reset the view) |
+| Arrow keys | turn the sphere (sphere view) |
 | PageUp or , | previous rotation system of the file or set |
 | PageDown or . | next rotation system of the file or set |
 | Click a light yellow face | flip (several flips: a menu) |
 | Right-click or long press on a face | its menu |
-| Drag | pan |
+| Drag | pan (sphere view: rotate) |
 | Wheel or pinch | zoom |
-| Two fingers | pan and zoom |
+| Two fingers | pan and zoom (sphere view: rotate and zoom) |
 
 On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. The keys do nothing while you type in a
 field or a menu is open (except Esc, Ctrl+O and Ctrl+S). On a Mac, Ctrl+O inside a text field inserts a

@@ -69,6 +69,10 @@ fun cornerFace(p: Planarization, a: Int, b: Int, c: Int): Int {
     return -1
 }
 
+/** The faces of [p] that [flip] touches: the corners at a (between b and c) and at b (between c and a). */
+fun flipFaces(p: Planarization, flip: Flip): Set<Int> =
+    setOf(cornerFace(p, flip.a, flip.b, flip.c), cornerFace(p, flip.b, flip.c, flip.a)).filter { it >= 0 }.toSet()
+
 /**
  * Lays out [planarization] with face [outerFace] outside: [problem] for [IteratedTutte], [drawing]
  * turns the positions into curves.
@@ -144,7 +148,7 @@ class RotLayout(val planarization: Planarization, val outerFace: Int) {
                 for (j in f.indices) addAll(segment.getValue(key(f[j], f[(j + 1) % f.size])).dropLast(1))
             }
         }
-        return RotDrawing(p, outerFace, style, List(p.n) { at(it) }, curves, polygons)
+        return RotDrawing(p, outerFace, style, List(p.n) { at(it) }, curves, polygons, pos)
     }
 
     /** Whether the counterclockwise order of the edges around vertex 0 is the reverse of its rotation. */
@@ -181,7 +185,9 @@ class RotLayout(val planarization: Planarization, val outerFace: Int) {
 
 /**
  * A finished drawing: the vertex positions, the curve of every edge and the boundary of every
- * face of the planarization as a polygon (along the curves).
+ * face of the planarization as a polygon (along the curves). [positions] holds the straight-line
+ * embedding of the planarization it was made from (`x, y` of vertex `v` at `2v, 2v + 1`, mirrored
+ * like the curves), the start of the sphere view ([SphereLayout]).
  */
 class RotDrawing(
     val planarization: Planarization,
@@ -190,6 +196,7 @@ class RotDrawing(
     val vertices: List<Point>,
     val curves: Map<Edge, List<Cubic>>,
     val polygons: List<List<Point>>,
+    val positions: DoubleArray,
 ) {
     val rs: RotationSystem get() = planarization.rs
 
